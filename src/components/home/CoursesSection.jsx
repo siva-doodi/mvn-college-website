@@ -12,38 +12,14 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-const courses = [
-  {
-    Icon: BookOpen,
-    code: "B.A.",
-    title: "Bachelor of Arts",
-    slug: "bachelor-of-arts",
-    desc: "A broad-based programme in the humanities and social sciences, developing critical thinking, communication and analytical skills across a range of disciplines.",
-  },
-  {
-    Icon: FlaskConical,
-    code: "B.Sc.",
-    title: "Bachelor of Science",
-    slug: "bachelor-of-science",
-    desc: "A rigorous science programme fostering logical reasoning and scientific inquiry through core subjects in Mathematics, Physics, Chemistry, Botany and Zoology.",
-  },
-  {
-    Icon: BarChart3,
-    code: "B.Com.",
-    title: "Bachelor of Commerce",
-    slug: "bachelor-of-commerce",
-    desc: "Prepares students for careers in business, finance and accounting with a strong foundation in commerce principles, including General and Computer Applications streams.",
-  },
-  {
-    Icon: Monitor,
-    code: "BCA",
-    title: "Bachelor of Computer Applications",
-    slug: "bachelor-of-computer-applications",
-    desc: "An applied computing programme equipping students with essential knowledge in programming, software development and information technology for a digital career.",
-  },
-];
+const courseIcons = {
+  "bachelor-of-arts": BookOpen,
+  "bachelor-of-science": FlaskConical,
+  "bachelor-of-commerce": BarChart3,
+  "bachelor-of-computer-applications": Monitor,
+};
 
-export default function CoursesSection() {
+export default function CoursesSection({ courses = [] }) {
   const headingRef = useRef(null);
   const cardsRef = useRef([]);
 
@@ -114,7 +90,6 @@ export default function CoursesSection() {
               : "translate-y-8 opacity-0"
           }`}
         >
-          {/* Eyebrow */}
           <div className="mb-5 flex items-center justify-center gap-3">
             <span className="h-px w-9 bg-secondary" />
 
@@ -125,31 +100,28 @@ export default function CoursesSection() {
             <span className="h-px w-9 bg-secondary" />
           </div>
 
-          {/* Main Heading */}
           <h2 className="font-serif text-3xl font-semibold leading-tight text-primary sm:text-4xl lg:text-[42px]">
             Courses &amp; Programmes Offered
           </h2>
 
-          {/* Description */}
           <p className="mx-auto mt-5 max-w-2xl font-sans text-sm leading-7 text-muted sm:text-base">
             Explore diverse academic programmes designed to build knowledge,
             skills and opportunities for your future.
           </p>
 
-          {/* Divider */}
           <div className="mx-auto mt-6 h-[3px] w-16 rounded-full bg-secondary" />
         </div>
 
-        {/* Course Cards */}
+        {/* Dynamic Course Cards */}
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-
-          {courses.map(({ Icon, code, title, desc, slug }, index) => {
+          {courses.map((course, index) => {
+            const Icon = courseIcons[course.slug] || BookOpen;
             const isVisible = visibleCards.includes(index);
 
             return (
               <Link
-                key={slug}
-                href={`/courses/${slug}`}
+                key={course.id || course.slug}
+                href={`/courses/${course.slug}`}
                 ref={(el) => {
                   cardsRef.current[index] = el;
                 }}
@@ -170,7 +142,6 @@ export default function CoursesSection() {
 
                   {/* Icon and Number */}
                   <div className="mb-7 flex items-center justify-between">
-
                     <div className="flex h-[66px] w-[66px] items-center justify-center rounded-sm border border-secondary/30 bg-background-secondary text-primary transition-all duration-500 group-hover:border-primary group-hover:bg-primary group-hover:text-white">
                       <Icon
                         size={32}
@@ -180,23 +151,26 @@ export default function CoursesSection() {
                     </div>
 
                     <span className="font-serif text-4xl font-bold text-primary/10 transition-colors duration-300 group-hover:text-secondary/30">
-                      0{index + 1}
+                      {String(index + 1).padStart(2, "0")}
                     </span>
                   </div>
 
                   {/* Course Code */}
                   <span className="mb-3 inline-flex w-fit items-center rounded-sm bg-secondary/10 px-3 py-1.5 font-sans text-xs font-bold tracking-wider text-gold-muted">
-                    {code}
+                    {course.slug === "bachelor-of-arts" && "B.A."}
+                    {course.slug === "bachelor-of-science" && "B.Sc."}
+                    {course.slug === "bachelor-of-commerce" && "B.Com."}
+                    {course.slug === "bachelor-of-computer-applications" && "BCA"}
                   </span>
 
-                  {/* Course Title */}
+                  {/* Dynamic Course Title */}
                   <h3 className="font-serif text-xl font-semibold leading-snug text-primary transition-colors duration-300 group-hover:text-gold-muted">
-                    {title}
+                    {course.name}
                   </h3>
 
-                  {/* Course Description */}
+                  {/* Dynamic Course Description */}
                   <p className="mt-4 flex-1 font-sans text-sm leading-7 text-muted">
-                    {desc}
+                    {course.text}
                   </p>
 
                   {/* Bottom Accent */}
@@ -213,13 +187,12 @@ export default function CoursesSection() {
               </Link>
             );
           })}
-
         </div>
 
         {/* Explore Courses Button */}
         <div className="mt-12 flex justify-center sm:mt-14">
           <Link
-            href="/academic/courses"
+            href="/courses"
             className="group inline-flex items-center gap-3 rounded-sm bg-primary px-7 py-4 font-sans text-sm font-semibold tracking-wide text-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:bg-primary-dark hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2"
           >
             Explore All Courses

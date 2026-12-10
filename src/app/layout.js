@@ -6,6 +6,7 @@ import {
   FlashNews,
   Footer, TopHeader,
   Navbar,
+  FloatingWhatsApp,
 } from "@/components";
 
 const inter = Inter({
@@ -48,6 +49,7 @@ export default function RootLayout({ children }) {
         </main>
 
         <Footer />
+        <FloatingWhatsApp />
       </body>
     </html>
 

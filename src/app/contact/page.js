@@ -9,7 +9,7 @@ import {
   Building2,
 } from "lucide-react";
 
-import { Text, Container } from "@/components";
+import { Text, Container,ContactForm } from "@/components";
 
 const contactDetails = [
   {
@@ -170,122 +170,7 @@ export default function ContactPage() {
                 </Text>
               </div>
 
-              <form className="space-y-5">
-
-                {/* NAME */}
-                <div>
-                  <label
-                    htmlFor="name"
-                    className="mb-2 block text-[13px] font-semibold text-[#174e49]"
-                  >
-                    Full Name <span className="text-red-500">*</span>
-                  </label>
-
-                  <input
-                    id="name"
-                    name="name"
-                    type="text"
-                    placeholder="Enter your full name"
-                    required
-                    className="w-full rounded-lg border border-[#e5d8c1] bg-[#fffdf8] px-4 py-3 text-[13px] text-[#344b48] outline-none transition-all placeholder:text-[#a6aaa5] focus:border-[#075e58] focus:ring-2 focus:ring-[#075e58]/10"
-                  />
-                </div>
-
-                {/* EMAIL AND PHONE */}
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-
-                  <div>
-                    <label
-                      htmlFor="email"
-                      className="mb-2 block text-[13px] font-semibold text-[#174e49]"
-                    >
-                      Email Address <span className="text-red-500">*</span>
-                    </label>
-
-                    <input
-                      id="email"
-                      name="email"
-                      type="email"
-                      placeholder="Enter your email"
-                      required
-                      className="w-full rounded-lg border border-[#e5d8c1] bg-[#fffdf8] px-4 py-3 text-[13px] text-[#344b48] outline-none transition-all placeholder:text-[#a6aaa5] focus:border-[#075e58] focus:ring-2 focus:ring-[#075e58]/10"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="phone"
-                      className="mb-2 block text-[13px] font-semibold text-[#174e49]"
-                    >
-                      Phone Number <span className="text-red-500">*</span>
-                    </label>
-
-                    <input
-                      id="phone"
-                      name="phone"
-                      type="tel"
-                      placeholder="Enter phone number"
-                      required
-                      className="w-full rounded-lg border border-[#e5d8c1] bg-[#fffdf8] px-4 py-3 text-[13px] text-[#344b48] outline-none transition-all placeholder:text-[#a6aaa5] focus:border-[#075e58] focus:ring-2 focus:ring-[#075e58]/10"
-                    />
-                  </div>
-                </div>
-
-                {/* SUBJECT */}
-                <div>
-                  <label
-                    htmlFor="subject"
-                    className="mb-2 block text-[13px] font-semibold text-[#174e49]"
-                  >
-                    Subject <span className="text-red-500">*</span>
-                  </label>
-
-                  <select
-                    id="subject"
-                    name="subject"
-                    required
-                    defaultValue=""
-                    className="w-full rounded-lg border border-[#e5d8c1] bg-[#fffdf8] px-4 py-3 text-[13px] text-[#344b48] outline-none transition-all focus:border-[#075e58] focus:ring-2 focus:ring-[#075e58]/10"
-                  >
-                    <option value="" disabled>
-                      Select enquiry type
-                    </option>
-                    <option value="admissions">Admissions Enquiry</option>
-                    <option value="academic">Academic Enquiry</option>
-                    <option value="examination">Examination Enquiry</option>
-                    <option value="general">General Enquiry</option>
-                  </select>
-                </div>
-
-                {/* MESSAGE */}
-                <div>
-                  <label
-                    htmlFor="message"
-                    className="mb-2 block text-[13px] font-semibold text-[#174e49]"
-                  >
-                    Your Message <span className="text-red-500">*</span>
-                  </label>
-
-                  <textarea
-                    id="message"
-                    name="message"
-                    rows={5}
-                    placeholder="Write your message here..."
-                    required
-                    className="w-full resize-none rounded-lg border border-[#e5d8c1] bg-[#fffdf8] px-4 py-3 text-[13px] text-[#344b48] outline-none transition-all placeholder:text-[#a6aaa5] focus:border-[#075e58] focus:ring-2 focus:ring-[#075e58]/10"
-                  />
-                </div>
-
-                {/* SUBMIT BUTTON */}
-                <button
-                  type="submit"
-                  className="inline-flex w-full items-center justify-center gap-3 rounded-lg bg-[#075e58] px-6 py-3.5 text-[13px] font-semibold text-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:bg-[#034b46] hover:shadow-lg sm:w-auto"
-                >
-                  Send Message
-                  <Send size={16} />
-                </button>
-
-              </form>
+              <ContactForm />
             </div>
 
             {/* LOCATION AND MAP */}
@@ -401,49 +286,6 @@ export default function ContactPage() {
           </div>
         </Container>
       </section>
-
-      {/* =====================================================
-          BOTTOM CTA
-      ===================================================== */}
-      <section className="bg-[#075e58] py-14 sm:py-16">
-        <Container size="wide">
-          <div className="mx-auto max-w-3xl text-center">
-
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-white">
-              <Building2 size={28} />
-            </div>
-
-            <Text
-              variant="eyebrow"
-              color="white"
-              className="mb-3 text-[11px] tracking-[2.5px]"
-            >
-              MVN JS & RVR COLLEGE
-            </Text>
-
-            <Text
-              as="h2"
-              variant="h2"
-              color="white"
-              className="text-[26px] leading-tight sm:text-[34px]"
-            >
-              We Are Happy to Help You
-            </Text>
-
-            <div className="mx-auto mt-5 h-[3px] w-12 rounded-full bg-[#c5a267]" />
-
-            <Text
-              color="white"
-              className="mt-5 text-[13px] leading-[1.8] sm:text-[15px]"
-            >
-              Connect with our college for information about
-              admissions, academics and other institutional activities.
-            </Text>
-
-          </div>
-        </Container>
-      </section>
-
     </main>
   );
 }

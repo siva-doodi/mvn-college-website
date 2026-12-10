@@ -1,73 +1,89 @@
-
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 
-const activities = [
-  {
-    image: "/assets/Images/Nss.jpeg",
-    title: "NSS & Community Service",
-    slug: "nss-community-service",
-    desc: "Students participate in the National Service Scheme, contributing to community welfare, social awareness programmes and rural development activities.",
-    alt: "MVN college students participating in an NSS community service activity",
-  },
-  {
-    image: "/assets/Images/Sports.jpeg",
-    title: "Sports & Games",
-    slug: "sports-and-games",
-    desc: "The college encourages participation in sports and physical activities, helping students build fitness, discipline and a spirit of healthy competition.",
-    alt: "MVN college students participating in a sports activity",
-  },
-  {
-    image: "/assets/Images/Culturals.jpeg",
-    title: "Cultural Activities",
-    slug: "cultural-activities",
-    desc: "Vibrant cultural events, college day celebrations and programmes that nurture creativity, artistic expression and a shared sense of community.",
-    alt: "MVN college students performing a cultural dance",
-  },
-  {
-    image: "/assets/Images/Seminars.jpeg",
-    title: "Seminars & Workshops",
-    slug: "seminars-and-workshops",
-    desc: "Regular seminars, workshops and guest lectures that expose students to current academic developments, career guidance and skill-building opportunities.",
-    alt: "Seminar or workshop conducted at MVN college",
-  },
-];
+// Images mapped by slug
+const activityImages = {
+  "nss-community-service": "/assets/Images/Nss.jpeg",
+  "sports-and-games": "/assets/Images/Sports.jpeg",
+  "cultural-activities": "/assets/Images/Culturals.jpeg",
+  "seminars-and-workshops": "/assets/Images/Seminars.jpeg",
+  "campus-life": "/assets/Images/Nss.jpeg",
+};
 
-export default function LifeAtMVN() {
+export default function LifeAtMVN({ items = [] }) {
   const headingRef = useRef(null);
   const cardsRef = useRef([]);
+  const sliderRef = useRef(null);
+
+  // Slider state
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [maxIndex, setMaxIndex] = useState(0); // 0 => everything fits, no slider controls
+
+  // Measure how many cards are visible and where we are
+  const updateSlider = useCallback(() => {
+    const el = sliderRef.current;
+    const cards = cardsRef.current.filter(Boolean);
+    if (!el || cards.length === 0) return;
+
+    const step =
+      cards.length > 1
+        ? cards[1].offsetLeft - cards[0].offsetLeft
+        : cards[0].offsetWidth;
+    if (!step) return;
+
+    const gap = step - cards[0].offsetWidth;
+    const perView = Math.max(1, Math.round((el.clientWidth + gap) / step));
+    const max = Math.max(0, cards.length - perView);
+
+    setMaxIndex(max);
+    setActiveIndex(Math.min(max, Math.max(0, Math.round(el.scrollLeft / step))));
+  }, []);
+
+  const scrollToIndex = (index) => {
+    const el = sliderRef.current;
+    const cards = cardsRef.current.filter(Boolean);
+    if (!el || cards.length === 0) return;
+
+    const step =
+      cards.length > 1
+        ? cards[1].offsetLeft - cards[0].offsetLeft
+        : cards[0].offsetWidth;
+
+    el.scrollTo({
+      left: Math.max(0, Math.min(maxIndex, index)) * step,
+      behavior: "smooth",
+    });
+  };
+
+  useEffect(() => {
+    const el = sliderRef.current;
+    if (!el) return;
+
+    updateSlider();
+    el.addEventListener("scroll", updateSlider, { passive: true });
+    window.addEventListener("resize", updateSlider);
+
+    return () => {
+      el.removeEventListener("scroll", updateSlider);
+      window.removeEventListener("resize", updateSlider);
+    };
+  }, [updateSlider, items.length]);
 
   useEffect(() => {
     const heading = headingRef.current;
     const cards = cardsRef.current.filter(Boolean);
 
-    const observerOptions = {
-      threshold: 0.12,
-    };
-
     const headingObserver = new IntersectionObserver(
       ([entry]) => {
         if (heading) {
-          heading.classList.toggle(
-            "opacity-100",
-            entry.isIntersecting
-          );
-          heading.classList.toggle(
-            "translate-y-0",
-            entry.isIntersecting
-          );
-          heading.classList.toggle(
-            "opacity-0",
-            !entry.isIntersecting
-          );
-          heading.classList.toggle(
-            "translate-y-8",
-            !entry.isIntersecting
-          );
+          heading.classList.toggle("opacity-100", entry.isIntersecting);
+          heading.classList.toggle("translate-y-0", entry.isIntersecting);
+          heading.classList.toggle("opacity-0", !entry.isIntersecting);
+          heading.classList.toggle("translate-y-8", !entry.isIntersecting);
         }
       },
       { threshold: 0.2 }
@@ -94,10 +110,12 @@ export default function LifeAtMVN() {
           );
         });
       },
-      observerOptions
+      { threshold: 0.12 }
     );
 
-    if (heading) headingObserver.observe(heading);
+    if (heading) {
+      headingObserver.observe(heading);
+    }
 
     cards.forEach((card) => {
       cardsObserver.observe(card);
@@ -107,7 +125,9 @@ export default function LifeAtMVN() {
       headingObserver.disconnect();
       cardsObserver.disconnect();
     };
-  }, []);
+  }, [items.length]);
+
+  const hasSlider = maxIndex > 0;
 
   return (
     <section
@@ -116,6 +136,7 @@ export default function LifeAtMVN() {
     >
       {/* Background Decorations */}
       <div className="pointer-events-none absolute -left-32 top-20 h-72 w-72 rounded-full bg-[#c3a365]/10 blur-3xl" />
+
       <div className="pointer-events-none absolute -right-32 bottom-10 h-80 w-80 rounded-full bg-[#075e59]/5 blur-3xl" />
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
@@ -148,67 +169,117 @@ export default function LifeAtMVN() {
           </div>
         </div>
 
-        {/* Activities Grid */}
-        <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+        {/* Dynamic Activities Slider (looks like the grid until there are more cards than fit) */}
+        <div
+          ref={sliderRef}
+          className="-mx-3 -my-6 flex snap-x snap-mandatory gap-7 overflow-x-auto scroll-smooth px-3 py-6 lg:gap-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {items.map((item, index) => {
+            const image =
+              item.image ||
+              activityImages[item.slug] ||
+              "/assets/Images/Nss.jpeg";
 
-          {activities.map(({ image, title, desc, alt, slug }, index) => (
-            <Link
-              key={slug}
-              href={`/life-at-mvn/${slug}`}
-              ref={(el) => {
-                cardsRef.current[index] = el;
-              }}
-              style={{
-                transitionDelay: `${index * 120}ms`,
-              }}
-              className="group block translate-y-10 overflow-hidden rounded-2xl border border-[#e8e2d4] bg-white opacity-0 shadow-[0_5px_25px_rgba(6,75,71,0.05)] transition-all duration-700 ease-out hover:-translate-y-2 hover:border-[#c3a365]/60 hover:shadow-[0_18px_40px_rgba(6,75,71,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#075e59]"
-            >
-              {/* Image */}
-              <div className="relative h-56 overflow-hidden sm:h-52 lg:h-56">
-                <Image
-                  src={image}
-                  alt={alt}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-                />
+            return (
+              <Link
+                key={item.id || item.slug}
+                href={`/life-at-mvn/${item.slug}`}
+                ref={(el) => {
+                  cardsRef.current[index] = el;
+                }}
+                style={{
+                  transitionDelay: `${index * 120}ms`,
+                }}
+                className="group block w-full shrink-0 translate-y-10 snap-start overflow-hidden rounded-2xl border border-[#e8e2d4] bg-white opacity-0 shadow-[0_5px_25px_rgba(6,75,71,0.05)] transition-all duration-700 ease-out hover:-translate-y-2 hover:border-[#c3a365]/60 hover:shadow-[0_18px_40px_rgba(6,75,71,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#075e59] sm:w-[calc(50%-14px)] lg:w-[calc(25%-18px)]"
+              >
+                {/* Image */}
+                <div className="relative h-56 overflow-hidden sm:h-52 lg:h-56">
+                  <Image
+                    src={item.img1}
+                    alt={item.name || "Life at MVN"}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                  />
 
-                {/* Image Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#064b47]/65 via-transparent to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-90" />
+                  {/* Image Overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#064b47]/65 via-transparent to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-90" />
 
-                {/* Gold Top Accent */}
-                <div className="absolute left-0 top-0 h-1 w-0 bg-[#c3a365] transition-all duration-500 group-hover:w-full" />
-              </div>
-
-              {/* Card Content */}
-              <div className="p-6 sm:p-7">
-
-                <h3 className="font-serif text-xl font-bold leading-snug text-[#064b47] transition-colors duration-300 group-hover:text-[#92723a]">
-                  {title}
-                </h3>
-
-                {/* Gold Divider */}
-                <div className="my-4 flex items-center gap-2">
-                  <span className="h-[2px] w-9 bg-[#c3a365] transition-all duration-500 group-hover:w-14" />
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#c3a365]" />
+                  {/* Gold Top Accent */}
+                  <div className="absolute left-0 top-0 h-1 w-0 bg-[#c3a365] transition-all duration-500 group-hover:w-full" />
                 </div>
 
-                <p className="text-sm leading-7 text-[#647473]">
-                  {desc}
-                </p>
+                {/* Card Content */}
+                <div className="p-6 sm:p-7">
+                  <h3 className="font-serif text-xl font-bold leading-snug text-[#064b47] transition-colors duration-300 group-hover:text-[#92723a]">
+                    {item.name}
+                  </h3>
 
-                {/* Bottom Icon */}
-                <div className="mt-6 flex justify-end">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e8e2d4] text-[#92723a] transition-all duration-300 group-hover:border-[#075e59] group-hover:bg-[#075e59] group-hover:text-white">
-                    <ArrowRight size={16} />
+                  {/* Gold Divider */}
+                  <div className="my-4 flex items-center gap-2">
+                    <span className="h-[2px] w-9 bg-[#c3a365] transition-all duration-500 group-hover:w-14" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#c3a365]" />
+                  </div>
+
+                  {/* Dynamic Description */}
+                  <p className="text-sm leading-7 text-[#647473]">
+                    {item.text ||
+                      "Discover the activities, experiences and opportunities that make campus life memorable."}
+                  </p>
+
+                  {/* Bottom Icon */}
+                  <div className="mt-6 flex justify-end">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e8e2d4] text-[#92723a] transition-all duration-300 group-hover:border-[#075e59] group-hover:bg-[#075e59] group-hover:text-white">
+                      <ArrowRight size={16} />
+                    </div>
                   </div>
                 </div>
-
-              </div>
-            </Link>
-          ))}
-
+              </Link>
+            );
+          })}
         </div>
+
+        {/* Slider Controls (only appear when cards overflow) */}
+        {hasSlider && (
+          <div className="mt-10 flex items-center justify-center gap-5">
+            <button
+              type="button"
+              onClick={() => scrollToIndex(activeIndex - 1)}
+              disabled={activeIndex === 0}
+              aria-label="Previous"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e8e2d4] bg-white text-[#92723a] transition-all duration-300 hover:border-[#075e59] hover:bg-[#075e59] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#075e59] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#e8e2d4] disabled:hover:bg-white disabled:hover:text-[#92723a]"
+            >
+              <ChevronLeft size={18} />
+            </button>
+
+            <div className="flex items-center gap-2">
+              {Array.from({ length: maxIndex + 1 }).map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => scrollToIndex(i)}
+                  aria-label={`Go to slide ${i + 1}`}
+                  aria-current={i === activeIndex}
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    i === activeIndex
+                      ? "w-6 bg-[#c3a365]"
+                      : "w-2 bg-[#c3a365]/35 hover:bg-[#c3a365]/60"
+                  }`}
+                />
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => scrollToIndex(activeIndex + 1)}
+              disabled={activeIndex >= maxIndex}
+              aria-label="Next"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e8e2d4] bg-white text-[#92723a] transition-all duration-300 hover:border-[#075e59] hover:bg-[#075e59] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#075e59] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#e8e2d4] disabled:hover:bg-white disabled:hover:text-[#92723a]"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        )}
 
         {/* Bottom Message */}
         <div className="mt-14 text-center sm:mt-16">
@@ -218,7 +289,6 @@ export default function LifeAtMVN() {
 
           <div className="mx-auto mt-4 h-[2px] w-16 bg-[#c3a365]" />
         </div>
-
       </div>
     </section>
   );

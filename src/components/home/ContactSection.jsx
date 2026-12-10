@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   MapPin,
   Phone,
@@ -9,7 +10,7 @@ import {
   Navigation,
 } from "lucide-react";
 
-/* Contact Details */
+// STATIC CONTACT DETAILS
 const CONTACT_CARDS = [
   {
     id: "address",
@@ -26,8 +27,14 @@ const CONTACT_CARDS = [
     icon: Phone,
     label: "Phone / Mobile",
     lines: [
-      { text: "08862-294077", href: "tel:08862294077" },
-      { text: "9396939655", href: "tel:9396939655" },
+      {
+        text: "08862-294077",
+        href: "tel:08862294077",
+      },
+      {
+        text: "9396939655",
+        href: "tel:9396939655",
+      },
     ],
   },
   {
@@ -51,7 +58,7 @@ const CONTACT_CARDS = [
   },
 ];
 
-/* Google Maps */
+// GOOGLE MAPS
 const MAP_EMBED_SRC =
   "https://maps.google.com/maps?q=MVN+JS+%26+RVR+College+of+Arts+and+Science+Malikipuram+Andhra+Pradesh+533253&output=embed&z=15";
 
@@ -63,36 +70,39 @@ export default function ContactSection() {
   const cardsRef = useRef([]);
   const mapRef = useRef(null);
 
-  /* Scroll Animations */
+  const [headingVisible, setHeadingVisible] = useState(false);
+  const [visibleCards, setVisibleCards] = useState([]);
+  const [mapVisible, setMapVisible] = useState(false);
+
+  // SCROLL ANIMATIONS
   useEffect(() => {
     const observers = [];
 
-    const observe = (element, visibleClasses) => {
+    const observe = (element, callback) => {
       if (!element) return;
 
       const observer = new IntersectionObserver(
         ([entry]) => {
-          visibleClasses.split(" ").forEach((className) => {
-            element.classList.toggle(
-              className,
-              entry.isIntersecting
-            );
-          });
+          callback(entry.isIntersecting);
         },
-        {
-          threshold: 0.15,
-        }
+        { threshold: 0.15 }
       );
 
       observer.observe(element);
       observers.push(observer);
     };
 
-    observe(headingRef.current, "opacity-100 translate-y-0");
-    observe(mapRef.current, "opacity-100 translate-x-0");
+    observe(headingRef.current, setHeadingVisible);
+    observe(mapRef.current, setMapVisible);
 
-    cardsRef.current.forEach((card) => {
-      observe(card, "opacity-100 translate-y-0");
+    cardsRef.current.forEach((card, index) => {
+      observe(card, (visible) => {
+        setVisibleCards((prev) => {
+          const next = [...prev];
+          next[index] = visible;
+          return next;
+        });
+      });
     });
 
     return () => {
@@ -101,85 +111,77 @@ export default function ContactSection() {
   }, []);
 
   return (
-    <section
-      id="contact"
-      className="relative overflow-hidden bg-background px-5 py-20 sm:px-8 lg:py-24"
-    >
-      {/* Decorative Background */}
+    <section id="contact" className="relative overflow-hidden bg-background px-5 py-16 sm:px-8 lg:py-24" >
+      {/* DECORATIVE BACKGROUND */}
       <div className="pointer-events-none absolute -left-32 top-20 h-72 w-72 rounded-full bg-primary/5 blur-3xl" />
-
       <div className="pointer-events-none absolute -right-32 bottom-10 h-72 w-72 rounded-full bg-secondary/20 blur-3xl" />
-
       <div className="relative mx-auto max-w-7xl">
-
-        {/* Section Heading */}
+        {/* SECTION HEADING */}
         <div
           ref={headingRef}
-          className="mx-auto mb-14 max-w-2xl translate-y-8 text-center opacity-0 transition-all duration-700"
+          className={`mx-auto mb-12 max-w-2xl text-center transition-all duration-700 sm:mb-14 ${headingVisible
+              ? "translate-y-0 opacity-100"
+              : "translate-y-8 opacity-0"
+            }`}
         >
           <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-gold sm:text-sm">
             <span className="h-px w-7 bg-secondary" />
             Contact &amp; Location
             <span className="h-px w-7 bg-secondary" />
           </span>
-
           <h2 className="mt-4 font-serif text-3xl font-bold text-primary sm:text-4xl lg:text-5xl">
             Get in Touch
           </h2>
-
-          <p className="mt-5 text-sm leading-7 text-muted sm:text-base">
-            We're here to help. Reach us by phone, email or visit us on
-            campus.
+          <p className="mt-4 text-sm leading-7 text-muted sm:text-base">
+            We're here to help. Reach us by phone, email or visit us on campus.
           </p>
-
           <div className="mx-auto mt-6 h-1 w-20 rounded-full bg-secondary" />
         </div>
-
-        {/* Main Content */}
-        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-2 lg:gap-14">
-
-          {/* Left Side - Contact Cards */}
-          <div className="flex flex-col gap-5">
-
-            {CONTACT_CARDS.map((card, idx) => {
+        {/* MAIN CONTENT */}
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-12">
+          {/* LEFT: CONTACT CARDS */}
+          <div className="flex flex-col gap-4">
+            {CONTACT_CARDS.map((card, index) => {
               const Icon = card.icon;
-
               return (
                 <div
                   key={card.id}
                   ref={(el) => {
-                    cardsRef.current[idx] = el;
+                    cardsRef.current[index] = el;
                   }}
                   style={{
-                    transitionDelay: `${idx * 120}ms`,
+                    transitionDelay: `${index * 120}ms`,
                   }}
-                  className="group flex translate-y-8 gap-5 rounded-2xl border border-primary/10 bg-background-card p-5 opacity-0 shadow-sm transition-all duration-700 hover:-translate-y-1 hover:border-secondary/60 hover:shadow-lg sm:p-6"
+                  className={`group flex gap-4 rounded-xl border border-primary/10 bg-background-card p-4 shadow-sm transition-all duration-700 hover:-translate-y-1 hover:border-secondary/60 hover:shadow-lg sm:p-5 ${visibleCards[index]
+                      ? "translate-y-0 opacity-100"
+                      : "translate-y-8 opacity-0"
+                    }`}
                 >
-                  {/* Icon */}
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-all duration-300 group-hover:bg-primary group-hover:text-white sm:h-14 sm:w-14">
-                    <Icon size={23} strokeWidth={1.8} />
+                  {/* ICON */}
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-all duration-300 group-hover:bg-primary group-hover:text-white sm:h-12 sm:w-12">
+                    <Icon size={21} strokeWidth={1.8} />
                   </div>
 
-                  {/* Card Content */}
+                  {/* DETAILS */}
                   <div className="min-w-0 flex-1">
-                    <h3 className="mb-3 font-serif text-lg font-bold text-foreground">
+                    <h3 className="mb-2 font-serif text-base font-bold text-foreground sm:text-lg">
                       {card.label}
                     </h3>
 
-                    <div className="flex flex-col gap-2">
-                      {card.lines.map((line, index) =>
+                    <div className="flex flex-col gap-1.5">
+                      {card.lines.map((line, lineIndex) =>
                         typeof line === "string" ? (
                           <p
-                            key={index}
-                            className="break-words text-sm leading-6 text-muted"
+                            key={lineIndex}
+                            className="break-words text-xs leading-5 text-muted sm:text-sm"
                           >
                             {line}
                           </p>
                         ) : (
                           <a
-                            key={index}
+                            key={lineIndex}
                             href={line.href}
-                            className="w-fit break-all text-sm text-muted transition-colors duration-200 hover:text-primary hover:underline"
+                            className="w-fit break-all text-xs leading-5 text-muted transition-colors hover:text-primary hover:underline sm:text-sm"
                           >
                             {line.text}
                           </a>
@@ -190,37 +192,31 @@ export default function ContactSection() {
                 </div>
               );
             })}
-
-            {/* Official Website */}
-           
           </div>
-
-          {/* Right Side - Google Map */}
           <div
             ref={mapRef}
-            className="translate-x-8 opacity-0 transition-all duration-700"
+            className={`transition-all duration-700 ${mapVisible
+                ? "translate-x-0 opacity-100"
+                : "translate-x-8 opacity-0"
+              }`}
           >
-            <div className="overflow-hidden rounded-2xl border border-primary/10 bg-background-card p-2 shadow-lg sm:p-3">
-
-              {/* Map Header */}
-              <div className="flex items-center gap-3 px-3 py-3 sm:px-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary/20 text-primary">
-                  <MapPin size={21} />
+            <div className="overflow-hidden rounded-xl border border-primary/10 bg-background-card p-2 shadow-lg sm:p-3">
+              <div className="flex items-center gap-3 px-3 py-2 sm:px-4">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-secondary/20 text-primary">
+                  <MapPin size={19} />
                 </div>
-
                 <div>
-                  <h3 className="font-serif text-base font-bold text-foreground">
+                  <h3 className="font-serif text-sm font-bold text-foreground sm:text-base">
                     Find Our Campus
                   </h3>
-
-                  <p className="text-xs text-muted">
+                  <p className="text-[11px] text-muted sm:text-xs">
                     MVN JS &amp; RVR College of Arts and Science
                   </p>
                 </div>
               </div>
 
-              {/* Map */}
-              <div className="relative h-[320px] overflow-hidden rounded-xl sm:h-[400px] lg:h-[440px]">
+              {/* GOOGLE MAP EMBED */}
+              <div className="relative h-[280px] overflow-hidden rounded-lg sm:h-[350px] lg:h-[400px]">
                 <iframe
                   title="MVN JS & RVR College Location"
                   src={MAP_EMBED_SRC}
@@ -234,21 +230,19 @@ export default function ContactSection() {
               </div>
             </div>
 
-            {/* Get Directions */}
+            {/* DIRECTIONS BUTTON */}
             <a
               href={DIRECTIONS_HREF}
               target="_blank"
               rel="noopener noreferrer"
-              className="group mt-5 flex min-h-14 w-full items-center justify-center gap-3 rounded-xl border border-primary bg-background-card px-6 py-4 text-sm font-semibold text-primary shadow-sm transition-all duration-300 hover:-translate-y-1 hover:bg-primary hover:text-white hover:shadow-lg"
+              className="group mt-4 flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-primary bg-background-card px-5 py-3 text-sm font-semibold text-primary shadow-sm transition-all duration-300 hover:-translate-y-1 hover:bg-primary hover:text-white hover:shadow-lg"
             >
               <Navigation
-                size={18}
+                size={17}
                 strokeWidth={2.2}
                 className="transition-transform duration-300 group-hover:-translate-y-1"
               />
-
               Get Directions
-
               <ExternalLink size={14} />
             </a>
           </div>

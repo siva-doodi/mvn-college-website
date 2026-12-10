@@ -1,10 +1,58 @@
+
 "use client";
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
+const BACKEND_URL = (
+  process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000"
+).replace(/\/$/, "");
 
-export default function AboutSection() {
+const DEFAULT_IMAGE = "/images/Vintage College Emblem Collage.png";
+
+// STATIC FALLBACK CONTENT
+const fallbackData = {
+  section_label: "OUR HERITAGE • EST. 1972",
+  title: "About MVN JS & RVR College",
+  subtitle: "A Legacy of Learning Since 1972",
+
+  image: DEFAULT_IMAGE,
+  image_title: "MVN JS & RVR College",
+  image_location: "Malikipuram, Konaseema",
+
+  desc1:
+    "Set in the rural pastoral surroundings of Konaseema, MVN JS & RVR College of Arts & Science was established in 1972 by the Antervedipalem Firka Development Trust, Malikipuram. The institution began with undergraduate programmes in Arts, Science and Commerce, serving the educational aspirations of the surrounding communities.",
+
+  desc2:
+    "Over the years, the college has grown steadily and earned appreciation from the public, affiliating universities and government authorities for its discipline, academic results and maintenance. It was affiliated with Andhra University until 2012 and has been affiliated with Adikavi Nannaya University since 2013.",
+
+  desc3:
+    "The college has a longstanding UGC recognition history, with recognition under Section 12(B) in 1979 and Section 2(f) in 1981.",
+
+  stat1_value: 44,
+  stat1_label: "Classrooms across two blocks",
+
+  stat2_value: 17140,
+  stat2_label: "Books in the library",
+
+  stat3_value: 38,
+  stat3_label: "Journals for students",
+};
+
+// Convert database image path to absolute URL
+const getImageUrl = (src) => {
+  if (!src) return DEFAULT_IMAGE;
+
+  if (/^https?:\/\//i.test(src)) {
+    return src;
+  }
+
+  return `${BACKEND_URL}${src.startsWith("/") ? "" : "/"}${src}`;
+};
+
+export default function AboutSection({ data }) {
   const visualRef = useRef(null);
   const textRef = useRef(null);
   const statsRef = useRef(null);
@@ -13,13 +61,52 @@ export default function AboutSection() {
   const [isTextVisible, setIsTextVisible] = useState(false);
   const [isStatsVisible, setIsStatsVisible] = useState(false);
 
+  const [imageFailed, setImageFailed] = useState(false);
+  const [defaultImageFailed, setDefaultImageFailed] = useState(false);
+
   const [stats, setStats] = useState({
     classrooms: 0,
     books: 0,
     journals: 0,
   });
 
-  // Image visibility observer
+  // API DATA + STATIC FALLBACK
+  const content = {
+    ...fallbackData,
+    ...Object.fromEntries(
+      Object.entries(data || {}).filter(
+        ([, value]) =>
+          value !== null &&
+          value !== undefined &&
+          value !== ""
+      )
+    ),
+  };
+
+  // Statistics targets
+  const classrooms = Number(content.stat1_value) || 0;
+
+  const books =
+    Number(String(content.stat2_value).replace(/,/g, "")) || 0;
+
+  const journals = Number(content.stat3_value) || 0;
+
+  // Image URL
+  const imageUrl = getImageUrl(content.image);
+
+  const paragraphs = [
+    content.desc1,
+    content.desc2,
+    content.desc3,
+  ].filter(Boolean);
+
+  // Reset image errors when API image changes
+  useEffect(() => {
+    setImageFailed(false);
+    setDefaultImageFailed(false);
+  }, [content.image]);
+
+  // IMAGE VISIBILITY
   useEffect(() => {
     const element = visualRef.current;
     if (!element) return;
@@ -34,7 +121,7 @@ export default function AboutSection() {
     return () => observer.disconnect();
   }, []);
 
-  // Text visibility observer
+  // TEXT VISIBILITY
   useEffect(() => {
     const element = textRef.current;
     if (!element) return;
@@ -49,7 +136,7 @@ export default function AboutSection() {
     return () => observer.disconnect();
   }, []);
 
-  // Statistics visibility observer
+  // STATISTICS VISIBILITY
   useEffect(() => {
     const element = statsRef.current;
     if (!element) return;
@@ -64,7 +151,7 @@ export default function AboutSection() {
     return () => observer.disconnect();
   }, []);
 
-  // Animated counter
+  // ANIMATED STATISTICS
   useEffect(() => {
     if (!isStatsVisible) {
       setStats({
@@ -74,12 +161,6 @@ export default function AboutSection() {
       });
       return;
     }
-
-    const targets = {
-      classrooms: 44,
-      books: 17140,
-      journals: 38,
-    };
 
     const duration = 1600;
     let animationFrame;
@@ -95,22 +176,31 @@ export default function AboutSection() {
       const easedProgress = 1 - Math.pow(1 - progress, 3);
 
       setStats({
-        classrooms: Math.floor(targets.classrooms * easedProgress),
-        books: Math.floor(targets.books * easedProgress),
-        journals: Math.floor(targets.journals * easedProgress),
+        classrooms: Math.floor(classrooms * easedProgress),
+        books: Math.floor(books * easedProgress),
+        journals: Math.floor(journals * easedProgress),
       });
 
       if (progress < 1) {
         animationFrame = requestAnimationFrame(animate);
       } else {
-        setStats(targets);
+        setStats({
+          classrooms,
+          books,
+          journals,
+        });
       }
     }
 
     animationFrame = requestAnimationFrame(animate);
 
     return () => cancelAnimationFrame(animationFrame);
-  }, [isStatsVisible]);
+  }, [
+    isStatsVisible,
+    classrooms,
+    books,
+    journals,
+  ]);
 
   return (
     <section
@@ -119,23 +209,23 @@ export default function AboutSection() {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
-        {/* Section Heading */}
+        {/* SECTION HEADING */}
         <div className="mb-12 text-center sm:mb-16">
           <span className="mb-4 inline-block text-xs font-bold uppercase tracking-[0.25em] text-gold-muted sm:text-sm">
-            Our Heritage • Est. 1972
+            {content.section_label}
           </span>
 
           <h2 className="font-serif text-3xl font-bold leading-tight text-primary sm:text-4xl lg:text-5xl">
-            About MVN JS &amp; RVR College
+            {content.title}
           </h2>
 
           <div className="mx-auto mt-5 h-1 w-20 rounded-full bg-secondary" />
         </div>
 
-        {/* Main Content */}
+        {/* MAIN CONTENT */}
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
 
-          {/* College Image */}
+          {/* COLLEGE IMAGE */}
           <div
             ref={visualRef}
             className={`relative transition-all duration-1000 ease-out ${
@@ -145,34 +235,58 @@ export default function AboutSection() {
             }`}
           >
             <div className="relative overflow-hidden rounded-2xl border border-secondary/30 bg-background-secondary p-3 shadow-xl">
+
               <div className="relative aspect-[4/3] overflow-hidden rounded-xl">
-                <Image
-                  src="/images/Vintage College Emblem Collage.png"
-                  alt="MVN JS and RVR College campus buildings and emblem"
-                  fill
-                  priority={false}
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover transition-transform duration-700 hover:scale-105"
-                />
+
+                {!defaultImageFailed ? (
+                  <Image
+                    src={
+                      imageFailed
+                        ? DEFAULT_IMAGE
+                        : imageUrl
+                    }
+                    alt={
+                      content.image_title ||
+                      content.title ||
+                      "College image"
+                    }
+                    fill
+                    unoptimized
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-cover transition-transform duration-700 hover:scale-105"
+                    onError={() => {
+                      if (!imageFailed) {
+                        setImageFailed(true);
+                      } else {
+                        setDefaultImageFailed(true);
+                      }
+                    }}
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center bg-gray-100 text-sm text-gray-500">
+                    College image unavailable
+                  </div>
+                )}
+
               </div>
 
-              {/* Image Caption */}
+              {/* IMAGE CAPTION */}
               <div className="flex flex-col gap-1 px-3 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <span className="font-serif text-base font-bold text-primary sm:text-lg">
-                  MVN JS &amp; RVR College
+                  {content.image_title}
                 </span>
 
                 <span className="text-sm text-muted">
-                  Malikipuram, Konaseema
+                  {content.image_location}
                 </span>
               </div>
             </div>
 
-            {/* Decorative Element */}
+            {/* DECORATIVE ELEMENT */}
             <div className="absolute -bottom-5 -left-5 -z-10 h-32 w-32 rounded-2xl border-2 border-secondary/40" />
           </div>
 
-          {/* College Description */}
+          {/* COLLEGE DESCRIPTION */}
           <div
             ref={textRef}
             className={`transition-all duration-1000 ease-out ${
@@ -186,38 +300,30 @@ export default function AboutSection() {
             </span>
 
             <h3 className="mb-6 font-serif text-2xl font-bold leading-snug text-primary sm:text-3xl">
-              A Legacy of Learning Since 1972
+              {content.subtitle}
             </h3>
 
             <div className="space-y-5 text-sm leading-8 text-foreground sm:text-base">
-              <p>
-                Set in the rural pastoral surroundings of Konaseema,
-                MVN JS &amp; RVR College of Arts &amp; Science was
-                established in 1972 by the Antervedipalem Firka
-                Development Trust, Malikipuram. The institution began
-                with undergraduate programmes in Arts, Science and
-                Commerce, serving the educational aspirations of the
-                surrounding communities.
-              </p>
-
-              <p>
-                Over the years, the college has grown steadily and
-                earned appreciation from the public, affiliating
-                universities and government authorities for its
-                discipline, academic results and maintenance.
-                It was affiliated with Andhra University until 2012
-                and has been affiliated with Adikavi Nannaya University
-                since 2013.
-              </p>
-
-              <p>
-                The college has a longstanding UGC recognition history,
-                with recognition under Section 12(B) in 1979 and
-                Section 2(f) in 1981.
-              </p>
+              {paragraphs.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
             </div>
 
-            {/* Statistics */}
+            {/* READ MORE BUTTON */}
+            <div className="mt-6">
+              <Link
+                href="/about-us"
+                className="group inline-flex items-center gap-2 border-b-2 border-secondary pb-1.5 text-sm font-bold text-primary transition-all duration-300 hover:gap-3 hover:text-gold-muted"
+              >
+                Read More
+                <ArrowRight
+                  size={17}
+                  className="transition-transform duration-300 group-hover:translate-x-1"
+                />
+              </Link>
+            </div>
+
+            {/* STATISTICS */}
             <div
               ref={statsRef}
               className={`mt-9 grid grid-cols-1 gap-4 border-t border-secondary/30 pt-7 transition-all duration-700 sm:grid-cols-3 ${
@@ -226,19 +332,20 @@ export default function AboutSection() {
                   : "translate-y-8 opacity-0"
               }`}
             >
-              {/* Classrooms */}
+
+              {/* CLASSROOMS */}
               <div className="border-b border-secondary/20 pb-4 text-center sm:border-b-0 sm:border-r sm:pb-0 sm:pr-3">
                 <span className="block font-serif text-3xl font-bold text-primary sm:text-4xl">
-                  {stats.classrooms}
+                  {stats.classrooms.toLocaleString("en-US")}
                   <span className="text-secondary">+</span>
                 </span>
 
                 <span className="mt-2 block text-xs leading-5 text-muted sm:text-sm">
-                  Classrooms across two blocks
+                  {content.stat1_label}
                 </span>
               </div>
 
-              {/* Books */}
+              {/* BOOKS */}
               <div className="border-b border-secondary/20 pb-4 text-center sm:border-b-0 sm:border-r sm:pb-0 sm:pr-3">
                 <span className="block font-serif text-3xl font-bold text-primary sm:text-4xl">
                   {stats.books.toLocaleString("en-US")}
@@ -246,19 +353,19 @@ export default function AboutSection() {
                 </span>
 
                 <span className="mt-2 block text-xs leading-5 text-muted sm:text-sm">
-                  Books in the library
+                  {content.stat2_label}
                 </span>
               </div>
 
-              {/* Journals */}
+              {/* JOURNALS */}
               <div className="text-center">
                 <span className="block font-serif text-3xl font-bold text-primary sm:text-4xl">
-                  {stats.journals}
+                  {stats.journals.toLocaleString("en-US")}
                   <span className="text-secondary">+</span>
                 </span>
 
                 <span className="mt-2 block text-xs leading-5 text-muted sm:text-sm">
-                  Journals for students
+                  {content.stat3_label}
                 </span>
               </div>
             </div>

@@ -1,55 +1,86 @@
 "use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+
 import {
   ShieldCheck,
   BookMarked,
   Star,
   TrendingUp,
+  Award,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
-const items = [
-  {
-    Icon: ShieldCheck,
-    label: "NAAC Accreditation",
-    headline: "Accredited by NAAC",
-    slug: "naac-accreditation",
-    detail:
-      "The college was accredited by the National Assessment and Accreditation Council (NAAC) with a B grade and a score of 2.78 in 2016.",
-    badge: "NAAC – B Grade",
-  },
-  {
-    Icon: BookMarked,
-    label: "UGC Recognition",
-    headline: "UGC Recognised Institution",
-     slug: "naac-accreditation",
-    detail:
-      "MVN JS & RVR College of Arts & Science operates as a UGC-recognised institution affiliated to Dr. B.R. Ambedkar Open University, offering approved undergraduate and postgraduate programmes.",
-    badge: "UGC Recognised",
-  },
-  {
-    Icon: Star,
-    label: "Centre of Excellence",
-    headline: "Centre of Excellence",
-     slug: "naac-accreditation",
-    detail:
-      "The institution has been recognised as a Centre of Excellence in higher education, committed to providing quality, value-based education to rural students at an affordable fee structure.",
-    badge: "Recognised — Higher Education",
-  },
-  {
-    Icon: TrendingUp,
-    label: "Academic Milestones",
-    headline: "Five Decades of Service",
-     slug: "naac-accreditation",
-    detail:
-      "Established in 1972, the college has served the Konaseema region for over five decades. It participates in the Unnat Bharat Abhiyan and the Andhra Pradesh State Skill Development Corporation initiatives.",
-    badge: "Est. 1972",
-  },
-];
+const achievementIcons = {
+  "naac-accreditation": ShieldCheck,
+  "ugc-recognition": BookMarked,
+  "centre-of-excellence": Star,
+  "academic-milestones": TrendingUp,
+};
 
-export default function Achievements() {
+export default function AchievementsSection({ items = [] }) {
   const headingRef = useRef(null);
   const cardsRef = useRef([]);
+  const sliderRef = useRef(null);
+
+  // Slider state
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [maxIndex, setMaxIndex] = useState(0); // 0 => everything fits, no slider controls
+
+  const getStep = () => {
+    const cards = cardsRef.current.filter(Boolean);
+    if (cards.length === 0) return 0;
+    return cards.length > 1
+      ? cards[1].offsetLeft - cards[0].offsetLeft
+      : cards[0].offsetWidth;
+  };
+
+  // Measure how many cards are visible and where we are
+  const updateSlider = useCallback(() => {
+    const el = sliderRef.current;
+    const cards = cardsRef.current.filter(Boolean);
+    if (!el || cards.length === 0) return;
+
+    const step =
+      cards.length > 1
+        ? cards[1].offsetLeft - cards[0].offsetLeft
+        : cards[0].offsetWidth;
+    if (!step) return;
+
+    const gap = step - cards[0].offsetWidth;
+    const perView = Math.max(1, Math.round((el.clientWidth + gap) / step));
+    const max = Math.max(0, cards.length - perView);
+
+    setMaxIndex(max);
+    setActiveIndex(Math.min(max, Math.max(0, Math.round(el.scrollLeft / step))));
+  }, []);
+
+  const scrollToIndex = (index) => {
+    const el = sliderRef.current;
+    const step = getStep();
+    if (!el || !step) return;
+
+    el.scrollTo({
+      left: Math.max(0, Math.min(maxIndex, index)) * step,
+      behavior: "smooth",
+    });
+  };
+
+  useEffect(() => {
+    const el = sliderRef.current;
+    if (!el) return;
+
+    updateSlider();
+    el.addEventListener("scroll", updateSlider, { passive: true });
+    window.addEventListener("resize", updateSlider);
+
+    return () => {
+      el.removeEventListener("scroll", updateSlider);
+      window.removeEventListener("resize", updateSlider);
+    };
+  }, [updateSlider, items.length]);
 
   useEffect(() => {
     const heading = headingRef.current;
@@ -91,7 +122,9 @@ export default function Achievements() {
       { threshold: 0.12 }
     );
 
-    if (heading) headingObserver.observe(heading);
+    if (heading) {
+      headingObserver.observe(heading);
+    }
 
     cards.forEach((card) => {
       cardsObserver.observe(card);
@@ -101,15 +134,18 @@ export default function Achievements() {
       headingObserver.disconnect();
       cardsObserver.disconnect();
     };
-  }, []);
+  }, [items.length]);
+
+  const hasSlider = maxIndex > 0;
 
   return (
     <section
       id="achievements"
-      className="relative overflow-hidden  bg-background-secondary py-20 sm:py-24 lg:py-28"
+      className="relative overflow-hidden bg-background-secondary py-20 sm:py-24 lg:py-28"
     >
       {/* Background Decorations */}
       <div className="pointer-events-none absolute -left-32 top-16 h-72 w-72 rounded-full bg-[#c3a365]/10 blur-3xl" />
+
       <div className="pointer-events-none absolute -right-32 bottom-10 h-80 w-80 rounded-full bg-[#075e59]/5 blur-3xl" />
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
@@ -142,21 +178,25 @@ export default function Achievements() {
           </div>
         </div>
 
-        {/* Achievement Cards */}
+        {/* Dynamic Achievement Slider (looks like the grid until there are more cards than fit) */}
+        <div
+          ref={sliderRef}
+          className="-mx-3 -my-6 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth px-3 py-6 lg:gap-7 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {items.map((item, index) => {
+            const Icon = achievementIcons[item.slug] || Award;
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-7">
-          {items.map(
-            ({ Icon, label, headline, detail, badge, slug }, index) => (
+            return (
               <Link
-                key={label}
-                href={`/achievements/${slug}`}
+                key={item.id || item.slug}
+                href={`/achievements/${item.slug}`}
                 ref={(el) => {
                   cardsRef.current[index] = el;
                 }}
                 style={{
                   transitionDelay: `${index * 130}ms`,
                 }}
-                className="group relative block translate-y-10 overflow-hidden rounded-2xl border border-[#e8e2d4] bg-white p-7 opacity-0 shadow-[0_5px_25px_rgba(6,75,71,0.05)] transition-all duration-700 ease-out hover:-translate-y-2 hover:border-[#c3a365]/60 hover:shadow-[0_18px_40px_rgba(6,75,71,0.12)] sm:p-8"
+                className="group relative block w-full shrink-0 translate-y-10 snap-start overflow-hidden rounded-2xl border border-[#e8e2d4] bg-white p-7 opacity-0 shadow-[0_5px_25px_rgba(6,75,71,0.05)] transition-all duration-700 ease-out hover:-translate-y-2 hover:border-[#c3a365]/60 hover:shadow-[0_18px_40px_rgba(6,75,71,0.12)] sm:w-[calc(50%-12px)] sm:p-8 lg:w-[calc(25%-21px)]"
               >
                 {/* Top Gold Accent */}
                 <div className="absolute left-0 top-0 h-1 w-0 bg-[#c3a365] transition-all duration-500 group-hover:w-full" />
@@ -172,32 +212,66 @@ export default function Achievements() {
                     className="transition-transform duration-500 group-hover:scale-110"
                   />
                 </div>
-
-                {/* Label */}
-                <span className="text-xs font-bold uppercase tracking-[0.12em] text-[#92723a]">
-                  {label}
-                </span>
-
                 {/* Headline */}
                 <h3 className="mt-3 min-h-[60px] font-serif text-xl font-bold leading-snug text-primary transition-colors duration-300 group-hover:text-[#92723a]">
-                  {headline}
+                  {item.name}
                 </h3>
-
                 {/* Divider */}
                 <div className="my-5 flex items-center gap-2">
                   <span className="h-[2px] w-9 bg-[#c3a365] transition-all duration-500 group-hover:w-14" />
                   <span className="h-1.5 w-1.5 rounded-full bg-[#c3a365]" />
                 </div>
-
-                {/* Description */}
+                {/* Dynamic Description */}
                 <p className="text-sm leading-7 text-[#647473]">
-                  {detail}
+                  {item.text ||
+                    "Learn more about this achievement and the institution's commitment to academic excellence."}
                 </p>
               </Link>
-            )
-          )}
+            );
+          })}
         </div>
 
+        {/* Slider Controls (only appear when cards overflow) */}
+        {hasSlider && (
+          <div className="mt-10 flex items-center justify-center gap-5">
+            <button
+              type="button"
+              onClick={() => scrollToIndex(activeIndex - 1)}
+              disabled={activeIndex === 0}
+              aria-label="Previous"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e8e2d4] bg-white text-[#92723a] transition-all duration-300 hover:border-[#075e59] hover:bg-[#075e59] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#075e59] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#e8e2d4] disabled:hover:bg-white disabled:hover:text-[#92723a]"
+            >
+              <ChevronLeft size={18} />
+            </button>
+
+            <div className="flex items-center gap-2">
+              {Array.from({ length: maxIndex + 1 }).map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => scrollToIndex(i)}
+                  aria-label={`Go to slide ${i + 1}`}
+                  aria-current={i === activeIndex}
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    i === activeIndex
+                      ? "w-6 bg-[#c3a365]"
+                      : "w-2 bg-[#c3a365]/35 hover:bg-[#c3a365]/60"
+                  }`}
+                />
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => scrollToIndex(activeIndex + 1)}
+              disabled={activeIndex >= maxIndex}
+              aria-label="Next"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e8e2d4] bg-white text-[#92723a] transition-all duration-300 hover:border-[#075e59] hover:bg-[#075e59] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#075e59] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#e8e2d4] disabled:hover:bg-white disabled:hover:text-[#92723a]"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

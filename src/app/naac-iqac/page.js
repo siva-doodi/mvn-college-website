@@ -10,7 +10,7 @@ import {
   ClipboardCheck,
 } from "lucide-react";
 
-import { Container } from "@/components";
+import { Banner, Container } from "@/components";
 
 export default function NaacIqacPage() {
   useEffect(() => {
@@ -35,24 +35,7 @@ export default function NaacIqacPage() {
 
   return (
     <main className="bg-[#fffdf8]">
-      {/* Page Heading */}
-      <section className="bg-[#064b47] px-4 py-16 text-center sm:py-20">
-        <Container>
-          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.25em] text-[#c3a365]">
-            Quality Assurance
-          </p>
-
-          <h1 className="font-serif text-3xl font-bold text-white sm:text-4xl lg:text-5xl">
-            NAAC & IQAC
-          </h1>
-
-          <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-white/75 sm:text-base">
-            Commitment to academic excellence, institutional development,
-            continuous improvement and quality education.
-          </p>
-        </Container>
-      </section>
-
+     <Banner />
       {/* Introduction */}
       <section className="px-4 py-14 sm:py-20">
         <Container>

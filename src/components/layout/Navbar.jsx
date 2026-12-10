@@ -25,9 +25,9 @@ const navItems = [
     href: "/administration",
     icon: ShieldCheck,
     children: [
-      { label: "Governing Body", href: "/administration/governing-body" },
-      { label: " Principal", href: "/administration/principal" },
-      { label: "Academic Council", href: "/administration/academic-council" },
+      { label: "Governing Body", href: "/governing-body" },
+      { label: " Principal", href: "/organization/principal" },
+      { label: "Academic Council", href: "/academic-council" },
     ],
   },
   {
@@ -37,7 +37,6 @@ const navItems = [
     children: [
       { label: "Departments", href: "/departments" },
       { label: "Courses", href: "/courses" },
-      { label: "Calendar", href: "/calendar" },
     ],
   },
   {
@@ -46,14 +45,14 @@ const navItems = [
     icon: BookOpen,
     children: [
       { label: "Library", href: "/facilities/library" },
-      { label: "Hostel", href: "/facilities/hostel" },
-      { label: "Sports", href: "/facilities/sports" },
+      { label: "Computer Labs", href: "/facilities/computer-labs" },
+      { label: "Digital Learning", href: "/facilities/digital-learning" },
     ],
   },
   { label: "NAAC/IQAC", href: "/naac-iqac", icon: Building2 },
   { label: "Alumni", href: "/alumni", icon: Users },
   { label: "Schemes", href: "/schemes", icon: BookOpen },
-  { label: "About", href: "/about", icon: MessageSquare },
+  { label: "About", href: "/about-us", icon: MessageSquare },
   { label: "Contact Us", href: "/contact", icon: Headset },
 ];
 
@@ -130,10 +129,9 @@ export default function Navbar() {
                 <Link
                   href={item.href}
                   className={`relative flex h-full items-center gap-1.5 whitespace-nowrap px-2 text-[12px] font-semibold uppercase tracking-wide transition-colors duration-200 xl:px-3 xl:text-[13px]
-                    ${
-                      active
-                        ? "text-[#e6c477]"
-                        : "text-white hover:text-[#e6c477]"
+                    ${active
+                      ? "text-[#e6c477]"
+                      : "text-white hover:text-[#e6c477]"
                     }`}
                 >
                   <Icon
@@ -155,10 +153,9 @@ export default function Navbar() {
                   {/* Animated Underline */}
                   <span
                     className={`absolute inset-x-2 bottom-2 h-[2px] origin-left rounded bg-[#e6c477] transition-transform duration-300 xl:inset-x-3
-                      ${
-                        active
-                          ? "scale-x-100"
-                          : "scale-x-0 group-hover:scale-x-100"
+                      ${active
+                        ? "scale-x-100"
+                        : "scale-x-0 group-hover:scale-x-100"
                       }`}
                   />
                 </Link>
@@ -206,10 +203,9 @@ export default function Navbar() {
                       href={item.href}
                       onClick={closeMobileMenu}
                       className={`flex flex-1 items-center gap-3 px-5 py-3.5 text-sm font-semibold uppercase transition-colors
-                        ${
-                          isActive(item.href)
-                            ? "text-[#e6c477]"
-                            : "text-white hover:text-[#e6c477]"
+                        ${isActive(item.href)
+                          ? "text-[#e6c477]"
+                          : "text-white hover:text-[#e6c477]"
                         }`}
                     >
                       <Icon size={20} />
@@ -228,9 +224,8 @@ export default function Navbar() {
                       >
                         <ChevronDown
                           size={18}
-                          className={`transition-transform duration-200 ${
-                            open ? "rotate-180" : ""
-                          }`}
+                          className={`transition-transform duration-200 ${open ? "rotate-180" : ""
+                            }`}
                         />
                       </button>
                     )}
@@ -246,11 +241,10 @@ export default function Navbar() {
                           <Link
                             href={child.href}
                             onClick={closeMobileMenu}
-                            className={`block py-3 pl-14 pr-5 text-sm transition-colors hover:text-[#e6c477] ${
-                              pathname === child.href
+                            className={`block py-3 pl-14 pr-5 text-sm transition-colors hover:text-[#e6c477] ${pathname === child.href
                                 ? "text-[#e6c477]"
                                 : "text-white/90"
-                            }`}
+                              }`}
                           >
                             {child.label}
                           </Link>

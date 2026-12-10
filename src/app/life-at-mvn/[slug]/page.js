@@ -1,84 +1,38 @@
+
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import { Banner } from "@/components";
-
-const activities = {
-  "nss-community-service": {
-    title: "NSS & Community Service",
-    subtitle: "Serving Society Through Student Participation",
-     images: [
-      "/assets/Images/Nss.jpeg",
-      "/assets/Images/Nss.jpeg",
-      "/assets/Images/Nss.jpeg",
-    ],
-    paragraphs: [
-      "The National Service Scheme (NSS) at MVN JS & RVR College encourages students to participate in community-oriented activities and social service initiatives. It provides opportunities for students to understand social responsibilities and contribute positively to the communities around them.",
-
-      "Through NSS activities, students take part in community awareness programmes, social initiatives, cleanliness drives and activities that promote public welfare. These experiences help students develop leadership qualities, teamwork, discipline and a sense of responsibility towards society.",
-
-      "Community service activities provide students with valuable experiences beyond the classroom. They encourage social awareness, cooperation and active participation in community development while helping students become responsible and socially conscious citizens."
-    ]
-  },
-
-  "sports-games": {
-    title: "Sports & Games",
-    subtitle: "Building Fitness, Teamwork and Sportsmanship",
-     images: [
-      "/assets/Images/Nss.jpeg",
-      "/assets/Images/Nss.jpeg",
-      "/assets/Images/Nss.jpeg",
-    ],
-    paragraphs: [
-      "Sports and physical activities form an important part of student life at MVN JS & RVR College. The college encourages students to participate in games and sporting activities as part of their overall personality development.",
-
-      "Participation in sports helps students develop physical fitness, discipline, teamwork and confidence. It also provides opportunities to understand the importance of dedication, healthy competition and cooperation with fellow students.",
-
-      "Through sports activities and participation in competitions, students can discover their interests and abilities while developing a balanced approach to academics and physical well-being."
-    ]
-  },
-
-  "cultural-activities": {
-    title: "Cultural Activities",
-    subtitle: "Celebrating Creativity, Talent and Togetherness",
-     images: [
-      "/assets/Images/Nss.jpeg",
-      "/assets/Images/Nss.jpeg",
-      "/assets/Images/Nss.jpeg",
-    ],
-    paragraphs: [
-      "Cultural activities at MVN JS & RVR College provide students with opportunities to express their creativity and showcase their individual talents. These activities form an important part of campus life and encourage students to participate beyond regular academic programmes.",
-
-      "Students can engage in cultural programmes, performances, celebrations and other creative activities. Such experiences encourage artistic expression, confidence, communication and teamwork while providing opportunities to appreciate different cultural interests.",
-
-      "Cultural events and college celebrations help create memorable experiences and strengthen the sense of community among students. They contribute to a vibrant campus environment where students can explore their interests and develop their personalities."
-    ]
-  },
-
-  "seminars-workshops": {
-    title: "Seminars & Workshops",
-    subtitle: "Learning Beyond the Classroom",
-    image: "/assets/Images/Seminars.jpeg",
-    paragraphs: [
-      "Seminars and workshops at MVN JS & RVR College provide students with opportunities to explore academic subjects and develop knowledge beyond their regular classroom lessons. These activities encourage active learning and interaction with different areas of study.",
-
-      "Through seminars, workshops and guest lectures, students can gain exposure to subject-related discussions, career guidance and skill-development activities. These programmes encourage students to ask questions, exchange ideas and understand practical applications of their academic knowledge.",
-
-      "Such learning experiences help students strengthen communication, presentation, critical thinking and professional development skills. They also encourage students to remain curious, informed and prepared for future academic and career opportunities."
-    ]
-  }
-};
+import { getContentBySlug } from "@/services/contentService";
 
 export default async function LifeAtMVNPage({ params }) {
   const { slug } = await params;
-  const activity = activities[slug];
 
-  if (!activity) {
+  let activity;
+
+  try {
+    activity = await getContentBySlug("life-at-mvn", slug);
+  } catch (error) {
+    console.error("Life at MVN API Error:", error);
+    throw error;
+  }
+
+  if (
+    !activity ||
+    activity.status === "inactive" ||
+    activity.status === 0 ||
+    activity.status === "0"
+  ) {
     notFound();
   }
 
+  const paragraphs = [
+    activity.desc1,
+    activity.desc2,
+    activity.desc3,
+  ].filter((paragraph) => paragraph && paragraph.trim());
+
   return (
     <main className="min-h-screen bg-background">
-
       {/* Static Banner */}
       <Banner />
 
@@ -103,49 +57,38 @@ export default async function LifeAtMVNPage({ params }) {
             <div className="mt-5 h-1 w-16 rounded-full bg-secondary" />
           </div>
 
-          {/* Three Paragraphs */}
-          <div className="space-y-7">
-            {activity.paragraphs.map((paragraph, index) => (
-              <p
-                key={index}
-                className="text-justify text-sm leading-8 text-foreground sm:text-base sm:leading-9"
-              >
-                {paragraph}
-              </p>
-            ))}
-          </div>
-
-          {/* Activity Image */}
-          {/* Activity Image Gallery */}
-          <div className="mt-14">
-            <div className="mb-7">
-              <span className="text-xs font-bold uppercase tracking-[0.2em] text-gold-muted">
-                Campus Moments
-              </span>
-
-              <h2 className="mt-2 font-serif text-2xl font-bold text-primary sm:text-3xl">
-                {activity.title} Gallery
-              </h2>
-
-              <div className="mt-4 h-1 w-14 rounded-full bg-secondary" />
+          {/* Main Activity Image */}
+          {activity.img1 && (
+            <div className="relative mb-10 h-[240px] w-full overflow-hidden rounded-xl shadow-md sm:h-[380px] lg:h-[460px]">
+              <Image
+                src={activity.img1}
+                alt={activity.title || "Life at MVN"}
+                fill
+                priority
+                unoptimized
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 1152px"
+                className="object-cover"
+              />
             </div>
+          )}
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {activity.images.map((image, index) => (
-                <div
+          {/* Three Descriptions */}
+          <div className="max-w-5xl space-y-7">
+            {paragraphs.length > 0 ? (
+              paragraphs.map((paragraph, index) => (
+                <p
                   key={index}
-                  className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-secondary/20 bg-background-secondary shadow-sm"
+                  className="text-justify text-sm leading-8 text-foreground sm:text-base sm:leading-9"
                 >
-                  <Image
-                    src={image}
-                    alt={`${activity.title} gallery image ${index + 1}`}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                </div>
-              ))}
-            </div>
+                  {paragraph}
+                </p>
+              ))
+            ) : (
+              <p className="text-sm leading-8 text-foreground sm:text-base sm:leading-9">
+                {activity.text ||
+                  "Information about this activity will be updated soon."}
+              </p>
+            )}
           </div>
 
         </div>

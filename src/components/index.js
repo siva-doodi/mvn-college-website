@@ -1,5 +1,6 @@
 export { default as Text } from "./ui/Text";
 export { default as Container } from "./ui/Container";
+export {default as FloatingWhatsApp} from './layout/FloatingWhatsApp'
 export { default as TopHeader } from "./layout/TopHeader"
 export { default as CollegeHeader } from "./layout/CollegeHeader";
 export {default as Footer} from "./layout/Footer";
@@ -19,3 +20,5 @@ export {default as ContactSection} from './home/ContactSection'
 export {default as OrgChart} from './home/OrgChart'
 export {default as NewsEvents} from './home/NewsEvents'
 export {default as Banner} from './layout/Banner'
+export {default as AdministrationSection} from './AdministrationSection'
+export {default as ContactForm} from './ContactForm'

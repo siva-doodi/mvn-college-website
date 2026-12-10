@@ -166,108 +166,102 @@ export default function DepartmentsPage() {
       </section>
 
       {/* ================= DEPARTMENT LIST ================= */}
-      <section className="bg-[#f1efe8] py-20 sm:py-24">
-        <Container size="wide">
+     
+{/* ================= DEPARTMENT LIST ================= */}
+<section className="bg-[#f1efe8] py-16 sm:py-20">
+  <Container size="wide">
 
-          <div className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end">
-            <div>
-              <p className="mb-3 text-xs font-bold uppercase tracking-[3px] text-[#a17c3d]">
-                Academic Divisions
-              </p>
+    <div className="mb-12 border-b border-[#d9d2c4] pb-7">
+      <p className="mb-3 text-xs font-bold uppercase tracking-[3px] text-[#a17c3d]">
+        Academic Divisions
+      </p>
 
-              <h2 className="text-3xl font-semibold text-[#123e36] sm:text-4xl">
-                Explore Our Departments
-              </h2>
+      <h2 className="text-3xl font-semibold text-[#123e36] sm:text-4xl">
+        Our Academic Departments
+      </h2>
 
-              <p className="mt-4 max-w-xl text-sm leading-7 text-[#64716c]">
-                Learn about the different departments and the subjects
-                offered across our academic programmes.
-              </p>
-            </div>
+      <p className="mt-4 max-w-3xl text-sm leading-8 text-[#64716c]">
+        The college offers learning opportunities across Arts,
+        Science, Commerce and Technology. Explore the academic
+        departments and their areas of study.
+      </p>
+    </div>
 
-            <span className="text-sm font-semibold text-[#075e58]">
-              {departments.length} Academic Departments
-            </span>
-          </div>
+    <div className="divide-y divide-[#d9d2c4]">
+      {departments.map((department) => {
+        const Icon = department.Icon;
 
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {departments.map((department) => {
-              const Icon = department.Icon;
+        return (
+          <article
+            key={department.id}
+            className="py-9 sm:py-11"
+          >
+            <div className="flex items-start gap-4 sm:gap-6">
 
-              return (
-                <article
-                  key={department.id}
-                  className="group flex flex-col border border-[#e3ddcf] bg-[#fbfaf6] p-7 transition-all duration-300 hover:-translate-y-1 hover:border-[#c4a66e] hover:shadow-[0_15px_35px_rgba(0,0,0,0.06)] sm:p-8"
-                >
-                  <div className="mb-7 flex items-center justify-between">
-                    <span className="text-sm font-bold tracking-widest text-[#b18b4d]">
-                      {department.id}
-                    </span>
+              <div className="hidden sm:block pt-1 text-sm font-semibold tracking-widest text-[#b18b4d]">
+                {department.id}
+              </div>
 
-                    <div className="flex h-12 w-12 items-center justify-center bg-[#e9eee8] text-[#075e58] transition-colors group-hover:bg-[#075e58] group-hover:text-white">
-                      <Icon size={24} strokeWidth={1.6} />
-                    </div>
-                  </div>
+              <div className="min-w-0 flex-1">
 
-                  <span className="mb-3 w-fit bg-[#f0e9da] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#92703b]">
+                <div className="flex items-center gap-3">
+                  <Icon
+                    size={21}
+                    strokeWidth={1.7}
+                    className="shrink-0 text-[#075e58]"
+                  />
+
+                  <span className="text-[11px] font-bold uppercase tracking-[2px] text-[#a17c3d]">
                     {department.category}
                   </span>
+                </div>
 
-                  <h3 className="text-xl font-semibold leading-snug text-[#123e36]">
-                    {department.name}
-                  </h3>
+                <h3 className="mt-3 text-xl font-semibold text-[#123e36] sm:text-2xl">
+                  {department.name}
+                </h3>
 
-                  <p className="mt-4 flex-1 text-sm leading-7 text-[#64716c]">
-                    {department.description}
+                <p className="mt-4 max-w-4xl text-sm leading-8 text-[#64716c] sm:text-[15px]">
+                  {department.description}
+                </p>
+
+                <div className="mt-5 space-y-3 text-sm">
+                  <p className="text-[#344b45]">
+                    <span className="font-semibold text-[#123e36]">
+                      Programmes Offered:
+                    </span>{" "}
+                    {department.programmes.join(", ")}
                   </p>
 
-                  <div className="mt-7 border-t border-[#e8e2d6] pt-5">
-                    <p className="mb-3 text-[10px] font-bold uppercase tracking-[1.5px] text-[#9a8358]">
-                      Programmes
-                    </p>
+                  <p className="text-[#344b45]">
+                    <span className="font-semibold text-[#123e36]">
+                      Subjects:
+                    </span>{" "}
+                    {department.subjects.join(", ")}
+                  </p>
+                </div>
 
-                    <div className="flex flex-wrap gap-2">
-                      {department.programmes.map((programme) => (
-                        <span
-                          key={programme}
-                          className="bg-[#e9eee8] px-3 py-1.5 text-xs font-semibold text-[#075e58]"
-                        >
-                          {programme}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
+                <Link
+                  href="/courses"
+                  className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#075e58] hover:text-[#a17c3d]"
+                >
+                  Explore Programmes
+                  <ArrowUpRight size={16} />
+                </Link>
 
-                  <div className="mt-5">
-                    <p className="mb-3 text-[10px] font-bold uppercase tracking-[1.5px] text-[#9a8358]">
-                      Key Subjects
-                    </p>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
 
-                    <div className="flex flex-wrap gap-2">
-                      {department.subjects.map((subject) => (
-                        <span
-                          key={subject}
-                          className="border border-[#e5dfd3] px-2.5 py-1.5 text-[11px] text-[#68766e]"
-                        >
-                          {subject}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
+    <p className="mt-8 text-xs text-[#64716c]">
+      Total Academic Departments: {departments.length}
+    </p>
 
-                  <Link
-                    href="/courses"
-                    className="mt-7 inline-flex items-center gap-2 border-t border-[#e8e2d6] pt-5 text-sm font-bold text-[#075e58] transition-all group-hover:gap-4"
-                  >
-                    Explore Programmes
-                    <ArrowUpRight size={17} />
-                  </Link>
-                </article>
-              );
-            })}
-          </div>
-        </Container>
-      </section>
+  </Container>
+</section>
+
 
       {/* ================= ACADEMIC SUPPORT ================= */}
       <section className="py-20 sm:py-24">
