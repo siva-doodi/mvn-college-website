@@ -22,3 +22,16 @@ export {default as NewsEvents} from './home/NewsEvents'
 export {default as Banner} from './layout/Banner'
 export {default as AdministrationSection} from './AdministrationSection'
 export {default as ContactForm} from './ContactForm'
+export {default as StaticHeroSlider} from './home-static/StaticHeroSlider';
+export {default as StaticAboutSection} from './home-static/StaticAboutSection';
+export {default as StaticLeadershipSection} from './home-static/StaticLeadershipSection';
+export {default as StaticOurPrincipal} from './home-static/StaticOurPrincipal';
+export {default as StaticWhyChooseSection} from './home-static/WhyChooseSection';
+export {default as StaticCoursesSection} from './home-static/StaticCoursesSection';
+export {default as StaticFacilitiesSection} from './home-static/StaticFacilitiesSection';
+export {default as StaticLifeAtMVN} from './home-static/StaticLifeAtMVN';
+export {default as StaticAchievementsSection} from './home-static/StaticAchievementsSection';
+export {default as StaticAlumniSection} from './home-static/StaticAlumniSection'
+export {default as StaticContactSection} from './home-static/StaticContactSection'
+export {default as StaticOrgChart} from './home-static/StaticOrgChart'
+export {default as StaticNewsEvents} from './home-static/StaticNewsEvents'

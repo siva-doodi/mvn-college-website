@@ -3,19 +3,14 @@
 
 import { useEffect, useState } from "react";
 
-const IMAGE_BASE_URL =
-    process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
-
-const DEFAULT_BANNER = "/images/mvn-college-camp.jpeg";
-
 // Static fallback banners: 5 images + 1 video
 const STATIC_BANNERS = [
     {
-        src: "/images/hero/Campus Video.mp4",
+        src: "/video/Campus Video.mp4",
         alt: "MVN College Campus Video",
     },
     {
-        src: "/images/video/Mvn - 5.jpeg",
+        src: "/images/hero/Mvn - 5.jpeg",
         alt: "MVN College Campus Banner 1",
     },
     {
@@ -30,18 +25,7 @@ const STATIC_BANNERS = [
         src: "/images/hero/Mvn - 7.jpeg",
         alt: "MVN College Campus Banner 4",
     },
-   
 ];
-
-const getMediaUrl = (src) => {
-    if (!src) return "";
-
-    if (src.startsWith("http://") || src.startsWith("https://")) {
-        return src;
-    }
-
-    return `${IMAGE_BASE_URL}${src.startsWith("/") ? "" : "/"}${src}`;
-};
 
 const isVideo = (src) => {
     return /\.(mp4|webm|ogg|mov|m4v)(?:[?#]|$)/i.test(src);
@@ -65,23 +49,16 @@ export default function HeroSlider({ data }) {
                   (src) => typeof src === "string" && src.trim() !== ""
               )
               .map((src, index) => ({
-                  src: getMediaUrl(src.trim()),
+                  src: src.trim(),
                   alt: `MVN College Banner ${index + 1}`,
               }))
         : [];
 
-    // Use static banners when API banners are empty
+    // Use API banners when available; otherwise use static banners
     const banners =
         apiBanners.length > 0 ? apiBanners : STATIC_BANNERS;
 
-    const hasBanners = banners.length > 0;
-
-    const currentBanner = hasBanners
-        ? banners[currentIndex] || banners[0]
-        : {
-              src: DEFAULT_BANNER,
-              alt: "MVN JS & RVR College Campus",
-          };
+    const currentBanner = banners[currentIndex] || banners[0];
 
     // Reset slider when API data changes
     useEffect(() => {
@@ -92,10 +69,10 @@ export default function HeroSlider({ data }) {
     // Automatically change images every 4 seconds
     useEffect(() => {
         if (
-            !hasBanners ||
-            imageError ||
             !currentBanner ||
-            isVideo(currentBanner.src)
+            imageError ||
+            isVideo(currentBanner.src) ||
+            banners.length <= 1
         ) {
             return;
         }
@@ -108,18 +85,12 @@ export default function HeroSlider({ data }) {
     }, [
         currentIndex,
         banners.length,
-        currentBanner,
-        hasBanners,
+        currentBanner?.src,
         imageError,
     ]);
 
     // Move to next banner
     const handleNext = () => {
-        if (banners.length <= 1) {
-            setImageError(true);
-            return;
-        }
-
         setCurrentIndex((prev) => (prev + 1) % banners.length);
         setImageError(false);
     };
@@ -128,22 +99,26 @@ export default function HeroSlider({ data }) {
     const handleMediaError = () => {
         if (currentIndex < banners.length - 1) {
             setCurrentIndex((prev) => prev + 1);
+        } else if (apiBanners.length > 0) {
+            // Switch to static banners if API banners fail
+            setCurrentIndex(0);
+            setImageError(false);
         } else {
+            // All static banners failed
             setImageError(true);
         }
     };
 
+    // All banners failed to load
+    if (imageError) {
+        return null;
+    }
+
     return (
         <section className="relative isolate h-[320px] w-full overflow-hidden bg-[#075e59] sm:h-[400px] md:h-[46vw] md:min-h-[350px] md:max-h-[680px]">
 
-            {/* Dynamic Image / Video / Default Image */}
-            {imageError ? (
-                <img
-                    src={DEFAULT_BANNER}
-                    alt="MVN JS & RVR College Campus"
-                    className="absolute inset-0 h-full w-full object-cover object-center"
-                />
-            ) : currentBanner && isVideo(currentBanner.src) ? (
+            {/* Dynamic Image / Video / Static Fallback */}
+            {currentBanner && isVideo(currentBanner.src) ? (
                 <video
                     key={currentBanner.src}
                     className="absolute inset-0 h-full w-full object-cover object-center"
@@ -170,7 +145,7 @@ export default function HeroSlider({ data }) {
             )}
 
             {/* Banner Indicators */}
-            {!imageError && banners.length > 1 && (
+            {banners.length > 1 && (
                 <div className="absolute bottom-4 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 sm:bottom-[18px] sm:gap-[10px]">
                     {banners.map((banner, index) => (
                         <button

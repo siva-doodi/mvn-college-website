@@ -14,6 +14,7 @@ import {
     AlumniSection,
     ContactSection,
     FloatingWhatsApp,
+    StaticHeroSlider
 } from "@/components";
 
 import { getHomePageData } from "@/services/homeService";
@@ -31,7 +32,7 @@ export default async function Home() {
                 data={data.collegeBanners}
                 backendUrl={BACKEND_URL}
             />
-
+            
             <AboutSection
                 data={data.about}
                 backendUrl={BACKEND_URL}
