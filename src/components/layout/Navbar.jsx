@@ -97,7 +97,7 @@ export default function Navbar() {
 
             {/* Student Login */}
             <Link
-              href="/student-login"
+              href="https://admin.mvnjsrvr.in/student/login"
               className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[#e6c477] px-3 py-2 text-[11px] font-bold text-[#064b47] shadow-sm transition-all hover:bg-white sm:px-4 sm:text-xs"
             >
               <span>Student Login</span>
@@ -105,10 +105,10 @@ export default function Navbar() {
 
             {/* Staff Login */}
             <Link
-              href="/staff-login"
+              href="https://admin.mvnjsrvr.in/admin/login"
               className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-white/70 px-3 py-2 text-[11px] font-bold text-white transition-all hover:border-[#e6c477] hover:bg-[#e6c477] hover:text-[#064b47] sm:px-4 sm:text-xs"
             >
-              <span>Staff Login</span>
+              <span>Admin Login</span>
             </Link>
 
           </div>
