@@ -19,10 +19,10 @@ import {
 import Image from "next/image";
 
 const quickLinks = [
-    { name: "Home", href: "#home" },
-    { name: "About Us", href: "#about" },
+    { name: "Home", href: "/" },
+    { name: "About Us", href: "/about-us" },
     { name: "Campus Life", href: "/life-at-mvn/campus-life" },
-    { name: "Contact Us", href: "#contact" },
+    { name: "Contact Us", href: "/contact" },
 ];
 
 const usefulLinks = [
