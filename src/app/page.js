@@ -16,7 +16,7 @@ import {
 } from "@/components";
 export const dynamic = 'force-dynamic';
 import { getHomePageData } from "@/services/homeService";
-
+console.log("HOME PAGE API RESPONSE:", data.collegeBanners);
 export default async function Home() {
     const data = await getHomePageData();
 

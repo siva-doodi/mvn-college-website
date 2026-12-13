@@ -6,7 +6,7 @@ export const getHomePageData = async () => {
         const response = await api.get("/api/college-content");
 
         const data = response.data?.data ?? response.data;
-
+        
         console.log("HOME PAGE API RESPONSE:", data);
 
         return {
