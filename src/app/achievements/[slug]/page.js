@@ -2,8 +2,28 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import { Banner } from "@/components";
-import { getContentBySlug } from "@/services/contentService";
+import { getContentBySlug, getAllContentByType } from "@/services/contentService";
 
+export async function generateStaticParams() {
+  try {
+    const achievements = await getAllContentByType("achievements");
+
+    return achievements
+      .filter(
+        (item) =>
+          item?.slug &&
+          item.status !== "inactive" &&
+          item.status !== 0 &&
+          item.status !== "0"
+      )
+      .map((item) => ({
+        slug: String(item.slug),
+      }));
+  } catch (error) {
+    console.error("Failed to fetch achievement slugs at build time:", error);
+    return [];
+  }
+}
 export default async function AchievementDetailsPage({ params }) {
   const { slug } = await params;
 

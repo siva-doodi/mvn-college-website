@@ -3,40 +3,16 @@
 
 import { useEffect, useState } from "react";
 
-// Static fallback banners: 5 images + 1 video
-const STATIC_BANNERS = [
-    {
-        src: "/video/Campus Video.mp4",
-        alt: "MVN College Campus Video",
-    },
-    {
-        src: "/images/hero/Mvn - 5.jpeg",
-        alt: "MVN College Campus Banner 1",
-    },
-    {
-        src: "/images/hero/Mvn - 6.jpeg",
-        alt: "MVN College Campus Banner 2",
-    },
-    {
-        src: "/images/hero/Mvn - 4.jpeg",
-        alt: "MVN College Campus Banner 3",
-    },
-    {
-        src: "/images/hero/Mvn - 7.jpeg",
-        alt: "MVN College Campus Banner 4",
-    },
-];
-
 const isVideo = (src) => {
     return /\.(mp4|webm|ogg|mov|m4v)(?:[?#]|$)/i.test(src);
 };
 
 export default function HeroSlider({ data }) {
     const [currentIndex, setCurrentIndex] = useState(0);
-    const [imageError, setImageError] = useState(false);
+    const [mediaError, setMediaError] = useState(false);
 
-    // Get banners dynamically from API
-    const apiBanners = data
+    // Get banners only from API
+    const banners = data
         ? Object.keys(data)
               .filter((key) => /^bannerimg[1-7]$/.test(key))
               .sort(
@@ -46,7 +22,9 @@ export default function HeroSlider({ data }) {
               )
               .map((key) => data[key])
               .filter(
-                  (src) => typeof src === "string" && src.trim() !== ""
+                  (src) =>
+                      typeof src === "string" &&
+                      src.trim() !== ""
               )
               .map((src, index) => ({
                   src: src.trim(),
@@ -54,23 +32,19 @@ export default function HeroSlider({ data }) {
               }))
         : [];
 
-    // Use API banners when available; otherwise use static banners
-    const banners =
-        apiBanners.length > 0 ? apiBanners : STATIC_BANNERS;
-
-    const currentBanner = banners[currentIndex] || banners[0];
+    const currentBanner = banners[currentIndex];
 
     // Reset slider when API data changes
     useEffect(() => {
         setCurrentIndex(0);
-        setImageError(false);
+        setMediaError(false);
     }, [data]);
 
     // Automatically change images every 4 seconds
     useEffect(() => {
         if (
             !currentBanner ||
-            imageError ||
+            mediaError ||
             isVideo(currentBanner.src) ||
             banners.length <= 1
         ) {
@@ -82,43 +56,33 @@ export default function HeroSlider({ data }) {
         }, 4000);
 
         return () => clearTimeout(timer);
-    }, [
-        currentIndex,
-        banners.length,
-        currentBanner?.src,
-        imageError,
-    ]);
+    }, [currentIndex, banners.length, currentBanner?.src, mediaError]);
 
-    // Move to next banner
+    // Next banner
     const handleNext = () => {
         setCurrentIndex((prev) => (prev + 1) % banners.length);
-        setImageError(false);
+        setMediaError(false);
     };
 
-    // Handle image or video loading errors
+    // Media loading error
     const handleMediaError = () => {
         if (currentIndex < banners.length - 1) {
             setCurrentIndex((prev) => prev + 1);
-        } else if (apiBanners.length > 0) {
-            // Switch to static banners if API banners fail
-            setCurrentIndex(0);
-            setImageError(false);
         } else {
-            // All static banners failed
-            setImageError(true);
+            setMediaError(true);
         }
     };
 
-    // All banners failed to load
-    if (imageError) {
+    // No API banners available
+    if (!banners.length || !currentBanner || mediaError) {
         return null;
     }
 
     return (
         <section className="relative isolate h-[320px] w-full overflow-hidden bg-[#075e59] sm:h-[400px] md:h-[46vw] md:min-h-[350px] md:max-h-[680px]">
 
-            {/* Dynamic Image / Video / Static Fallback */}
-            {currentBanner && isVideo(currentBanner.src) ? (
+            {/* API Image / Video */}
+            {isVideo(currentBanner.src) ? (
                 <video
                     key={currentBanner.src}
                     className="absolute inset-0 h-full w-full object-cover object-center"
@@ -157,7 +121,7 @@ export default function HeroSlider({ data }) {
                             }
                             onClick={() => {
                                 setCurrentIndex(index);
-                                setImageError(false);
+                                setMediaError(false);
                             }}
                             className={`h-[11px] w-[11px] shrink-0 rounded-full border border-[#fffdf8] transition-all duration-300 ${
                                 index === currentIndex
