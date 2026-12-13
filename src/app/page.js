@@ -15,7 +15,7 @@ import {
     ContactSection,
 } from "@/components";
 export const dynamic = 'force-dynamic';
-
+import { getHomePageData } from "@/services/homeService";
 
 export default async function Home() {
     const data = await getHomePageData();
