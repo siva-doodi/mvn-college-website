@@ -1,4 +1,3 @@
-
 import {
     AboutSection,
     CoursesSection,
@@ -19,7 +18,6 @@ import { getHomePageData } from "@/services/homeService";
 console.log("HOME PAGE API RESPONSE:", data.collegeBanners);
 export default async function Home() {
     const data = await getHomePageData();
-
     return (
         <>
             <HeroSlider data={data.collegeBanners} />
