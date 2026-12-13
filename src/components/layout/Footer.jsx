@@ -26,7 +26,7 @@ const quickLinks = [
 ];
 
 const usefulLinks = [
-    { name: "NAAC / IQAC", href: "#naac-iqac" },
+    { name: "NAAC / IQAC", href: "/naac-iqac" },
     { name: "Library", href: "/facilities/library" },
     { name: "Digital Learning", href: "/facilities/digital-learning" },
     { name: "News & Events", href: "/news-events" },
