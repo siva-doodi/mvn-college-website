@@ -1,3 +1,4 @@
+
 import {
     AboutSection,
     CoursesSection,
@@ -13,11 +14,23 @@ import {
     AlumniSection,
     ContactSection,
 } from "@/components";
-export const dynamic = 'force-dynamic';
+
 import { getHomePageData } from "@/services/homeService";
-console.log("HOME PAGE API RESPONSE:", data.collegeBanners);
+
+export const dynamic = "force-dynamic";
+
 export default async function Home() {
+
     const data = await getHomePageData();
+
+    // API console logs (Next.js server terminal)
+    console.log("HOME PAGE API RESPONSE:", data);
+    console.log("BANNERS:", data.collegeBanners);
+    console.log("ABOUT:", data.about);
+    console.log("LEADERSHIP:", data.leadership);
+    console.log("PRINCIPAL:", data.principal);
+    console.log("COURSES:", data.courses);
+
     return (
         <>
             <HeroSlider data={data.collegeBanners} />
