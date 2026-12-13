@@ -1,3 +1,4 @@
+
 "use client";
 
 // YouTube Icon
@@ -109,12 +110,14 @@ const socialLinks = [
 
 export default function TopHeader() {
   return (
-    <header className="w-full bg-primary text-white ">
-     <div className="mx-auto hidden max-w-[1400px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8 sm:flex">
+    <header className="w-full bg-primary text-white">
+      <div className="mx-auto hidden max-w-[1400px] items-center justify-between gap-4 px-4 py-3 sm:flex sm:px-6 lg:px-8">
+
         {/* Left Side - Social Media */}
         <div className="flex items-center gap-3">
           {socialLinks.map((social) => {
             const Icon = social.icon;
+
             return (
               <a
                 key={social.name}
@@ -135,25 +138,25 @@ export default function TopHeader() {
 
           {/* Student Login */}
           <a
-            href="/student-login"
+            href="https://admin.mvnjsrvr.in/student/login"
+            target="_blank"
+            rel="noopener noreferrer"
             className="group inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-secondary px-4 py-2.5 text-xs font-bold text-primary-dark shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-lg sm:flex-none sm:px-6 sm:text-sm"
           >
             <StudentIcon />
-
             <span>Student Login</span>
-
             <ArrowIcon />
           </a>
 
           {/* Staff Login */}
           <a
-            href="/staff-login"
+            href="https://admin.mvnjsrvr.in/admin/login"
+            target="_blank"
+            rel="noopener noreferrer"
             className="group inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-white/70 px-4 py-2.5 text-xs font-bold text-white transition-all duration-300 hover:-translate-y-0.5 hover:border-secondary hover:bg-secondary hover:text-primary-dark sm:flex-none sm:px-6 sm:text-sm"
           >
             <StaffIcon />
-
-            <span>Staff Login</span>
-
+            <span>Admin Login</span>
             <ArrowIcon />
           </a>
 

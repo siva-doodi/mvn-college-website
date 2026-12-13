@@ -10,11 +10,9 @@ const API_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
 const getImageUrl = (src) => {
   if (!src) return null;
 
-  if (/^https?:\/\//i.test(src)) {
-    return src;
-  }
+  if (src.startsWith("http")) return src;
 
-  return `${API_URL}${src.startsWith("/") ? "" : "/"}${src}`;
+  return `${process.env.NEXT_PUBLIC_API_URL}${src.startsWith("/") ? "" : "/"}${src}`;
 };
 
 export default function PrincipalSection({ data = [] }) {
