@@ -1,6 +1,9 @@
 
 import { getListing } from "@/services/listingService";
-import { Banner,AdministrationSection } from "@/components";
+import { Banner, AdministrationSection } from "@/components";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function GoverningBodyPage() {
   let members = [];
@@ -9,6 +12,8 @@ export default async function GoverningBodyPage() {
     members = await getListing("organization-list", {
       administration: "Governing Body",
     });
+
+    console.log("LIVE GOVERNING BODY DATA:", members);
   } catch (error) {
     console.error("Governing Body API Error:", error);
   }
@@ -16,7 +21,6 @@ export default async function GoverningBodyPage() {
   return (
     <main className="min-h-screen bg-background">
       <Banner />
-
       <AdministrationSection members={members} />
     </main>
   );
