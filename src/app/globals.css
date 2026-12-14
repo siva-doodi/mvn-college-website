@@ -451,7 +451,16 @@
     transparent 100%
   );
 }
-
+@font-face {
+  font-family: "Ponnala";
+  src: url("/fonts/Ponnala%20Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.font-ponnala {
+  font-family: "Ponnala", sans-serif;
+}
 @keyframes flash-marquee {
   from {
     transform: translateX(0);

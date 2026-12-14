@@ -241,7 +241,8 @@ export default function CollegeHeader() {
                                 variant="h2"
                                 color="primary"
                                 align="center"
-                                className="mt-2 w-full font-bold leading-normal text-[13px] sm:text-[14px] md:text-[16px] lg:text-[18px]"
+                                
+                                className="font-ponnala mt-2 w-full font-bold leading-normal text-[13px] sm:text-[25px] "
                             >
                                 {college_name_telugu}
                             </Text>
