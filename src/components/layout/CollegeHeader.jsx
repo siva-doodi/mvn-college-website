@@ -242,7 +242,7 @@ export default function CollegeHeader() {
                                 color="primary"
                                 align="center"
                                 
-                                className="font-ponnala mt-2 w-full font-bold leading-normal text-[13px] sm:text-[25px] "
+                                className="font-ponnala mt-2 w-full font-bold leading-normal text-[10px] md:text-[25px] "
                             >
                                 {college_name_telugu}
                             </Text>
