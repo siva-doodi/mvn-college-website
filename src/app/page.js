@@ -20,50 +20,105 @@ import { getHomePageData } from "@/services/homeService";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
+    let data = {
+        collegeBanners: [],
+        about: null,
+        leadership: null,
+        principal: null,
+        whychoose: null,
+        courses: [],
+        facilities: [],
+        lifeAtMvn: [],
+        newsEvents: [],
+        achievements: [],
+        alumni: [],
+        collegeInfo: null,
+    };
 
-    const data = await getHomePageData();
+    try {
+        const response = await getHomePageData();
 
-    // API console logs (Next.js server terminal)
-    console.log("HOME PAGE API RESPONSE:", data);
-    console.log("BANNERS:", data.collegeBanners);
-    console.log("ABOUT:", data.about);
-    console.log("LEADERSHIP:", data.leadership);
-    console.log("PRINCIPAL:", data.principal);
-    console.log("COURSES:", data.courses);
+        if (response) {
+            data = {
+                ...data,
+                ...response,
+            };
+        }
+
+        console.log("HOME PAGE API SUCCESS");
+        console.log("BANNERS:", data.collegeBanners);
+    } catch (error) {
+        console.error("HOME PAGE API ERROR:", error);
+    }
 
     return (
-        <>
-            <HeroSlider data={data.collegeBanners} />
+        <main className="w-full overflow-x-hidden">
 
-            <AboutSection data={data.about} />
+            {/* Hero Banner */}
+            <HeroSlider
+                data={data.collegeBanners || []}
+            />
 
-            <LeadershipSection data={data.leadership} />
+            {/* About */}
+            <AboutSection
+                data={data.about}
+            />
 
-            <OurPrincipal data={data.principal} />
+            {/* Leadership */}
+            <LeadershipSection
+                data={data.leadership}
+            />
 
+            {/* Principal */}
+            <OurPrincipal
+                data={data.principal}
+            />
+
+            {/* Organization Chart */}
             <OrgChart />
 
-            <WhyChooseSection whyChoose={data.whychoose} />
+            {/* Why Choose MVN */}
+            <WhyChooseSection
+                whyChoose={data.whychoose}
+            />
 
-            <CoursesSection courses={data.courses} />
+            {/* Courses */}
+            <CoursesSection
+                courses={data.courses || []}
+            />
 
-            <FacilitiesSection facilities={data.facilities} />
+            {/* Facilities */}
+            <FacilitiesSection
+                facilities={data.facilities || []}
+            />
 
-            <LifeAtMVN items={data.lifeAtMvn} />
+            {/* Life At MVN */}
+            <LifeAtMVN
+                items={data.lifeAtMvn || []}
+            />
 
+            {/* News & Events */}
             <NewsEvents
-                items={data.newsEvents}
+                items={data.newsEvents || []}
                 showViewAll={true}
             />
 
-            <AchievementsSection items={data.achievements} />
+            {/* Achievements */}
+            <AchievementsSection
+                items={data.achievements || []}
+            />
 
+            {/* Alumni */}
             <AlumniSection
-                alumni={data.alumni}
+                alumni={data.alumni || []}
                 showViewAll={true}
             />
 
-            <ContactSection collegeInfo={data.collegeInfo} />
-        </>
+            {/* Contact */}
+            <ContactSection
+                collegeInfo={data.collegeInfo}
+            />
+
+        </main>
     );
 }

@@ -1,3 +1,4 @@
+
 @import "tailwindcss";
 
 /* =========================================
@@ -17,6 +18,7 @@
   --hp-gold-primary: #967613;
   --hp-affiliation: #807338;
   --hp-address: #80505b;
+
   /* Background Colors */
   --hp-ivory: #fffdf8;
   --hp-bg-ivory: #fffdf8;
@@ -69,23 +71,25 @@
   --color-primary-dark: var(--hp-deep-teal);
 
   --color-secondary: var(--hp-gold);
-  --color-gold-primary:var(--hp-gold-primary);
+  --color-gold-primary: var(--hp-gold-primary);
   --color-gold-light: var(--hp-gold-light);
   --color-gold-muted: var(--hp-gold-dim);
   --color-affiliation: var(--hp-affiliation);
   --color-address: var(--hp-address);
+
   --color-background: var(--hp-bg-ivory);
   --color-background-secondary: var(--hp-bg-parch);
   --color-background-card: var(--hp-ivory);
+
   --color-heading: var(--hp-teal);
   --color-foreground: var(--hp-text);
   --color-muted: var(--hp-text-muted);
 
   --color-border: var(--hp-gold);
-  
 }
+
 /* =========================================
-   GLOBAL RESET
+   FLASH NEWS
 ========================================= */
 
 .flash-viewport {
@@ -129,6 +133,10 @@
   }
 }
 
+/* =========================================
+   GLOBAL RESET
+========================================= */
+
 @layer base {
   *,
   *::before,
@@ -150,7 +158,7 @@
     background-color: var(--hp-bg-ivory);
     color: var(--hp-text);
 
-    font-family: Georgia,Times New Roman,serif;
+    font-family: Georgia, "Times New Roman", serif;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -179,15 +187,68 @@
     cursor: pointer;
   }
 
+  /* Image rendering */
   img {
+    display: block;
     max-width: 100%;
     height: auto;
+    background-color: transparent;
+  }
+
+  picture {
+    background-color: transparent;
   }
 
   ::selection {
     background: var(--hp-teal);
     color: var(--hp-ivory);
   }
+}
+
+/* =========================================
+   IMAGE LOADING OPTIMIZATION
+========================================= */
+
+/* Remove artificial green loading backgrounds */
+
+.image-container,
+.image-wrapper,
+.image-placeholder,
+.image-loading,
+.image-skeleton {
+  background-color: transparent;
+}
+
+/* Remove shimmer effect from image placeholders */
+
+.shimmer {
+  background: transparent !important;
+  animation: none !important;
+}
+
+/* Image display */
+
+.image-container img,
+.image-wrapper img {
+  display: block;
+  max-width: 100%;
+  object-fit: cover;
+  background: transparent;
+  transition: none;
+}
+
+/* Remove unnecessary image transition delays */
+
+img {
+  transition-delay: 0s !important;
+}
+
+/* Avoid unwanted loading overlays */
+
+.image-placeholder,
+.image-loading,
+.image-skeleton {
+  animation: none !important;
 }
 
 /* =========================================
@@ -378,17 +439,7 @@
   }
 }
 
-.shimmer {
-  background: linear-gradient(
-    90deg,
-    #f0ede5 25%,
-    #e5e0d5 37%,
-    #f0ede5 63%
-  );
-
-  background-size: 400px 100%;
-  animation: shimmer 1.5s infinite linear;
-}
+/* Disabled shimmer for image loading */
 
 /* =========================================
    SCROLLBAR
@@ -425,7 +476,11 @@
     transition-duration: 0.01ms !important;
   }
 }
-/* Flash news marquee */
+
+/* =========================================
+   FLASH NEWS MARQUEE
+========================================= */
+
 .flash-marquee-track {
   animation: flash-marquee 28s linear infinite;
   will-change: transform;
@@ -443,6 +498,7 @@
     #000 calc(100% - 24px),
     transparent 100%
   );
+
   mask-image: linear-gradient(
     to right,
     transparent 0,
@@ -451,6 +507,11 @@
     transparent 100%
   );
 }
+
+/* =========================================
+   PONNALA FONT
+========================================= */
+
 @font-face {
   font-family: "Ponnala";
   src: url("/fonts/Ponnala%20Regular.otf") format("opentype");
@@ -458,13 +519,20 @@
   font-style: normal;
   font-display: swap;
 }
+
 .font-ponnala {
   font-family: "Ponnala", sans-serif;
 }
+
+/* =========================================
+   FLASH MARQUEE ANIMATION
+========================================= */
+
 @keyframes flash-marquee {
   from {
     transform: translateX(0);
   }
+
   to {
     transform: translateX(-50%);
   }
@@ -474,6 +542,7 @@
   .flash-marquee-track {
     animation: none;
   }
+
   .flash-marquee-mask {
     overflow-x: auto;
   }
